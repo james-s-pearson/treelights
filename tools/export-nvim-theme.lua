@@ -1,11 +1,11 @@
--- Export the current Neovim colour scheme as a Treelights theme file.
+-- Export the current Neovim color scheme as a Treelights theme file.
 --
--- Run it with your own Neovim, after your colour scheme has loaded:
+-- Run it with your own Neovim, after your color scheme has loaded:
 --   nvim --headless -c "luafile tools/export-nvim-theme.lua" \
 --        -c "lua TreelightsExport('my-theme.json')" -c "qa!"
 --
 -- It reads every capture name used by the highlight queries Neovim has
--- for the listed languages, asks Neovim for the final colour and style
+-- for the listed languages, asks Neovim for the final color and style
 -- of each (following Neovim's own fallback from "@a.b.c" to "@a.b" to
 -- "@a"), and writes them as plain data. Nothing else is recorded.
 

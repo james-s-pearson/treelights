@@ -13,10 +13,16 @@ many open-source projects it depends on.
   on a CVE, CWE or MITRE ATT&CK badge opens its public page (nvd.nist.gov,
   cwe.mitre.org or attack.mitre.org) in your web browser. No other address
   can be opened this way.
-- **Your notes stay yours.** Treelights reads code blocks only to color
-  them on screen. It never changes your notes, and it collects nothing.
-  Its settings are saved in its own plugin folder. Importing a Helix
-  theme reads only the file you pick.
+- **Your notes stay yours.** Treelights reads code blocks to color them
+  on screen. With Security features on, it also reads the normal text of
+  the note you have open, to mark addresses, reference IDs, secrets and
+  hidden characters ("Check normal text too" turns this off). All of it
+  happens on your computer. It never changes your notes, and it collects
+  nothing. Its settings are saved in its own plugin folder. Importing a
+  Helix theme reads only the file you pick.
+- **Badges are a help, not a guarantee.** They mark known formats, such
+  as an IP address or an API key. Text without a badge can still be
+  private.
 - **Language grammars are sealed off.** Each grammar runs as WebAssembly,
   which can use only its own memory. A build check makes sure no grammar
   can ask Treelights for anything beyond memory and text helpers, and

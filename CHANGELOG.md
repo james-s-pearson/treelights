@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.1.0 (December 19, 2026)
+
+- New: security badges in normal text. IP, MAC and email addresses, CVE,
+  CWE and ATT&CK IDs, secrets such as API keys, and hidden characters are
+  now marked in paragraphs, headings, lists, tables and callouts, not only
+  in code. This is on for everyone who has Security features turned on;
+  "Check normal text too" in the settings turns it off. An ID that is
+  already part of a link or tag is left alone. URLs, file paths and hashes
+  are still marked only in code.
+- New: hidden data in variation selectors (invisible characters that can
+  carry a message after an emoji or letter) and blank Hangul filler
+  characters are marked, in code and in normal text.
+- Fixed: in Live Preview, badges inside tables and callouts did not
+  follow a settings or theme change until the note was reopened.
+- Fixed: a badge drawn while Treelights was still starting could keep the
+  wrong color.
+- Settings and messages: wording updates, including the "Color previews"
+  setting name, several setting descriptions, the theme-import messages
+  and the color chip's hover label. Saved settings carry over unchanged.
+
 ## 1.0.2 (November 12, 2026)
 
 Fixes and hardening after Obsidian's plugin review; colors are

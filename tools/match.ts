@@ -1,7 +1,7 @@
 // Compare Treelights with Neovim, character by character.
 //
 // Usage: node tools/match.ts <lang> <source-file> <nvim-dump> <theme.json> [queries-dir]
-// The Neovim dump has one line per character: row, column, colour, italic
+// The Neovim dump has one line per character: row, column, color, italic
 // (made by tools/dump-nvim.lua). Prints the match percentage and the most
 // common differences.
 import fs from "node:fs";

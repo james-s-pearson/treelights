@@ -2,14 +2,14 @@
 
 import * as obsidian from "obsidian";
 import { Notice, Platform, Plugin, PluginSettingTab, setTooltip, type App, type MarkdownPostProcessorContext, type SettingDefinition, type SettingDefinitionItem } from "obsidian";
-import { RangeSetBuilder, StateEffect, type Extension } from "@codemirror/state";
+import { RangeSetBuilder, StateEffect, type Extension, type Range } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { Language, Parser, Query } from "web-tree-sitter";
 import { highlight, LANGUAGE_ALIASES, normaliseLanguage, paint, prepareQuery, type LanguageEntry, type Span } from "./engine.ts";
 import { resolveStyle, type Style, type Theme } from "./theme.ts";
 import { grammars, queryPacks, runtimeWasm } from "./generated/registry.ts";
 import { captureNames } from "./generated/captures.ts";
-import { ALERT_STYLE, findColours, findHidden, findSecrets, findSecurity, textOn, type PatternMatch } from "./patterns.ts";
+import { ALERT_STYLE, findColours, findHidden, findHiddenInText, findInText, findSecrets, findSecurity, maskInlineCode, textOn, type PatternMatch } from "./patterns.ts";
 import { helixToTheme, parseToml, ThemeImportError, type HelixSource } from "./helix.ts";
 import { bundledHelix } from "./generated/helix-themes.ts";
 import tokyonightMoon from "../themes/tokyonight-moon.json";
@@ -25,11 +25,12 @@ interface Settings {
   useThemeBackground: boolean;
   customThemes: Theme[]; // built from helixSources; kept for quick start-up
   helixSources: HelixSource[]; // imported Helix themes, as plain data
-  colourPreviews: boolean; // show #rrggbb, rgb(), hsl() on their colour
+  colourPreviews: boolean; // show #rrggbb, rgb(), hsl() on their color
   securityFeatures: boolean; // master switch for the three security features below
   securityIndicators: boolean; // highlight IPs, URLs, CVE/ATT&CK IDs, hashes
   secretWarnings: boolean; // flag API keys, tokens and private keys
   hiddenCharacters: boolean; // show invisible, direction and look-alike characters
+  securityInText: boolean; // indicators and secrets in normal text too, not only in code
 }
 
 const NEOVIM_THEMES: Theme[] = [tokyonightMoon as Theme, tokyonightDay as Theme];
@@ -57,6 +58,7 @@ const DEFAULTS: Settings = {
   securityIndicators: true,
   secretWarnings: true,
   hiddenCharacters: true,
+  securityInText: true,
 };
 
 /** Tells Treelights' editor extension to redraw (a grammar loaded, or the theme changed). */
@@ -96,15 +98,18 @@ export default class TreelightsPlugin extends Plugin {
 
     this.registerMarkdownPostProcessor(async (el, ctx) => {
       // pattern features in inline code (for example an IP address or
-      // colour mentioned in a sentence)
+      // color mentioned in a sentence)
+      // (styles must be ready first, or a badge could keep a stale class)
+      if (this.patternsOn) await this.ready;
       if (this.patternsOn) {
         for (const code of Array.from(el.querySelectorAll<HTMLElement>(":not(pre) > code"))) this.renderInline(code);
       }
+      if (this.textPatternsOn) this.renderText(el);
       const blocks = el.querySelectorAll<HTMLElement>("pre > code");
       if (!blocks.length) return;
       await this.ready;
       // Let other plugins (for example Codeblock Customizer) finish
-      // building the block first; Treelights then colours it in place.
+      // building the block first; Treelights then colors it in place.
       await new Promise((r) => window.setTimeout(r, 0));
       await new Promise((r) => window.requestAnimationFrame(r));
       for (const code of Array.from(blocks)) await this.renderReading(code, el, ctx);
@@ -145,6 +150,7 @@ export default class TreelightsPlugin extends Plugin {
     await Parser.init({ wasmBinary: await inflate(runtimeWasm), locateFile: (file: string) => file });
     this.parser = new Parser();
     this.buildStyles();
+    this.redrawEditors(); // badges drawn while loading used styles now rebuilt
   }
 
   /** Load a language and everything it may inject, before highlighting. */
@@ -208,13 +214,34 @@ export default class TreelightsPlugin extends Plugin {
     return s.colourPreviews || (s.securityFeatures && (s.securityIndicators || s.secretWarnings || s.hiddenCharacters));
   }
 
+  /** Whether normal text (outside code) is checked too. */
+  get textPatternsOn(): boolean {
+    const s = this.settings;
+    return s.securityFeatures && s.securityInText && (s.securityIndicators || s.secretWarnings || s.hiddenCharacters);
+  }
+
+  /** Badges for normal text: addresses, reference IDs, secrets and hidden characters. */
+  textRuns(text: string): Run[] {
+    const key = `\u0001text\u0000${text}`;
+    const hit = this.cache.get(key);
+    if (hit) return hit;
+    const runs = this.drawPatterns(text, [], [
+      ...(this.settings.securityIndicators ? findInText(text) : []),
+      ...(this.settings.secretWarnings ? findSecrets(text) : []),
+      ...(this.settings.hiddenCharacters ? findHiddenInText(text) : []),
+    ]);
+    if (this.cache.size > 500) this.cache.clear();
+    this.cache.set(key, runs);
+    return runs;
+  }
+
   /** Pattern features only, for code blocks without a Treelights grammar
-   * (plain text, logs, unlabelled blocks, other languages). */
+   * (plain text, logs, unlabeled blocks, other languages). */
   patternRuns(code: string): Run[] {
     const key = `\u0001plain\u0000${code}`;
     const hit = this.cache.get(key);
     if (hit) return hit;
-    const runs = this.overlayPatterns(code, [], this.theme);
+    const runs = this.overlayPatterns(code, []);
     if (this.cache.size > 500) this.cache.clear();
     this.cache.set(key, runs);
     return runs;
@@ -240,21 +267,25 @@ export default class TreelightsPlugin extends Plugin {
       }
       i = j;
     }
-    const final = this.overlayPatterns(code, runs, theme);
+    const final = this.overlayPatterns(code, runs);
     if (this.cache.size > 500) this.cache.clear();
     this.cache.set(key, final);
     return final;
   }
 
-  /** Draw colour previews and security indicators over Tree-sitter's runs. */
-  private overlayPatterns(code: string, runs: Run[], theme: Theme): Run[] {
-    const matches: PatternMatch[] = [
+  /** Draw color previews and security indicators over Tree-sitter's runs. */
+  private overlayPatterns(code: string, runs: Run[]): Run[] {
+    return this.drawPatterns(code, runs, [
       ...(this.settings.colourPreviews ? findColours(code) : []),
       ...(this.settings.securityFeatures && this.settings.securityIndicators ? findSecurity(code) : []),
       // later entries win where matches overlap: a token inside a URL is a secret
       ...(this.settings.securityFeatures && this.settings.secretWarnings ? findSecrets(code) : []),
       ...(this.settings.securityFeatures && this.settings.hiddenCharacters ? findHidden(code) : []),
-    ];
+    ]);
+  }
+
+  /** Draw matches over runs; later matches win where they overlap. */
+  private drawPatterns(code: string, runs: Run[], matches: PatternMatch[]): Run[] {
     if (!matches.length) return runs;
     const cls = new Array<string | undefined>(code.length);
     const title = new Array<string | undefined>(code.length);
@@ -291,10 +322,10 @@ export default class TreelightsPlugin extends Plugin {
     let cls = this.styleClasses.get(key);
     if (!cls) {
       // style slots are fixed in styles.css (tools/gen-styles.mjs); beyond
-      // them a style is left uncoloured rather than breaking anything
+      // them a style is left uncolored rather than breaking anything
       if (this.styleClasses.size >= STYLE_SLOTS) return "";
       cls = `tl-${this.styleClasses.size}`;
-      // badges and colour chips also carry "tl-chip" (see styles.css)
+      // badges and color chips also carry "tl-chip" (see styles.css)
       if (style.preview) cls += " tl-chip";
       this.styleClasses.set(key, cls);
       this.writeStyles();
@@ -327,12 +358,12 @@ export default class TreelightsPlugin extends Plugin {
       set("w", s.bold && "bold");
       set("s", s.italic && "italic");
       set("d", s.strikethrough ? "line-through" : (s.underline || s.undercurl) && "underline");
-      // a pattern (hazard stripes) and a plain colour both work as "background";
+      // a pattern (hazard stripes) and a plain color both work as "background";
       // dark edges keep white text readable on stripes
       set("bg", s.bg);
       set("ts", s.bg?.includes("gradient(") && "0 0 2px #000, 0 0 2px #000");
       if (s.preview) {
-        // chips: rounded, with an outline in the text colour so a colour
+        // chips: rounded, with an outline in the text color so a color
         // equal to the code background still shows
         set("r", "3px");
         set("p", "0 2px");
@@ -380,9 +411,36 @@ export default class TreelightsPlugin extends Plugin {
   private refresh() {
     this.buildStyles();
     this.redrawEditors();
+    this.redrawRendered();
     this.app.workspace.iterateAllLeaves((leaf) => {
       const view = leaf.view as unknown as { previewMode?: { rerender?: (full: boolean) => void } };
       view.previewMode?.rerender?.(true);
+    });
+  }
+
+  /**
+   * Redo the badges in the parts of Live Preview that Obsidian renders once
+   * and keeps (tables, callouts), so a settings or theme change shows there
+   * at once, as it does in the rest of the note.
+   */
+  private redrawRendered() {
+    this.app.workspace.iterateAllLeaves((leaf) => {
+      for (const widget of Array.from(leaf.view.containerEl.querySelectorAll<HTMLElement>(".markdown-source-view .cm-embed-block"))) {
+        // a table cell being edited has its own editor, which draws itself
+        const editing = (el: Element) => { const c = el.closest(".cm-content"); return !!c && c !== widget && widget.contains(c); };
+        for (const b of Array.from(widget.querySelectorAll("[data-tl-tip]"))) {
+          if (editing(b) || b.closest("pre")) continue;
+          const parent = b.parentElement;
+          b.replaceWith(...Array.from(b.childNodes));
+          parent?.normalize();
+        }
+        for (const code of Array.from(widget.querySelectorAll<HTMLElement>(":not(pre) > code"))) {
+          if (editing(code)) continue;
+          delete code.dataset.treelights;
+          if (this.patternsOn) this.renderInline(code);
+        }
+        if (this.textPatternsOn) this.renderText(widget);
+      }
     });
   }
 
@@ -432,14 +490,14 @@ export default class TreelightsPlugin extends Plugin {
       const source: HelixSource = { name, data };
       const byName = (n: string) => (n === name ? source : this.settings.helixSources.find((h) => h.name === n) ?? bundledLibrary(n));
       const result = helixToTheme(source, captureNames, byName);
-      if (result.mappedCaptures === 0) throw new ThemeImportError("No syntax colours found. Is this a Helix theme?");
+      if (result.mappedCaptures === 0) throw new ThemeImportError("No syntax colors found. Is this a Helix theme?");
       this.settings.helixSources = [...this.settings.helixSources.filter((h) => h.name !== name), source];
       this.rebuildHelixThemes();
       await this.saveSettings();
       const parents = result.missingParents.length
-        ? ` It builds on ${result.missingParents.map((p) => `"${p}"`).join(", ")}; import that theme too for its full colours.`
+        ? ` It builds on ${result.missingParents.map((p) => `"${p}"`).join(", ")}; import that theme too for its full colors.`
         : "";
-      new Notice(`Imported "${result.theme.name}" (${result.mappedCaptures} colours).${parents}`, 8000);
+      new Notice(`Imported "${result.theme.name}" (${result.mappedCaptures} colors).${parents}`, 8000);
     } catch (e) {
       const msg = e instanceof ThemeImportError ? e.message : "Unexpected error; see the developer console.";
       if (!(e instanceof ThemeImportError)) console.error("Treelights: theme import failed", e);
@@ -479,7 +537,62 @@ export default class TreelightsPlugin extends Plugin {
   }
 
   /**
-   * Colour a rendered code block in place. The code is read from the
+   * Badges in rendered normal text: Reading view, and the parts of Live
+   * Preview that Obsidian renders itself, such as tables and callouts.
+   * Text is checked one paragraph, list item or table cell at a time, so an
+   * address split by formatting is still found and neighboring cells are
+   * never joined.
+   */
+  private renderText(root: HTMLElement) {
+    const skip = "code, pre, script, style, svg, .math, .treelights-skip, .cm-content, [data-tl-tip]";
+    const skipped = (el: Element | null) => {
+      const s = el?.closest(skip);
+      return !!s && s !== root && root.contains(s);
+    };
+    const block = "p, li, td, th, h1, h2, h3, h4, h5, h6, dt, dd, blockquote, figcaption, div, section";
+    const groups = new Map<Element, { text: string; nodes: Array<{ node: Text; at: number }> }>();
+    const groupOf = (n: Node) => {
+      const owner = n.parentElement?.closest(block);
+      const key = owner && root.contains(owner) ? owner : root;
+      let g = groups.get(key);
+      if (!g) { g = { text: "", nodes: [] }; groups.set(key, g); }
+      return g;
+    };
+    const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.nodeType === Node.TEXT_NODE) {
+        const g = groupOf(n);
+        // code keeps its place as a space, so text on each side is not joined
+        if (skipped(n.parentElement)) { g.text += " "; continue; }
+        g.nodes.push({ node: n as Text, at: g.text.length });
+        g.text += (n as Text).data;
+      } else if (n.nodeName === "BR") groupOf(n).text += "\n";
+    }
+    for (const g of groups.values()) {
+      const runs = this.textRuns(g.text);
+      if (!runs.length) continue;
+      for (const { node, at } of g.nodes) {
+        const text = node.data;
+        // a reference ID inside the note's own link or tag keeps only that link
+        const linked = !!node.parentElement?.closest("a");
+        const here = runs.filter((r) => r.from < at + text.length && r.to > at && !(linked && r.title?.includes(SEP)));
+        if (!here.length) continue;
+        const frag = createFragment();
+        let done = 0;
+        for (const r of here) {
+          const from = Math.max(0, r.from - at), to = Math.min(text.length, r.to - at);
+          if (from > done) frag.append(text.slice(done, from));
+          frag.createSpan({ cls: r.cls, text: text.slice(from, to), attr: badgeAttrs(r.title) });
+          done = to;
+        }
+        if (done < text.length) frag.append(text.slice(done));
+        node.replaceWith(frag);
+      }
+    }
+  }
+
+  /**
+   * Color a rendered code block in place. The code is read from the
    * note's source (not from the screen, where other plugins may have added
    * line numbers), and only existing text is wrapped, so other plugins'
    * structure is left alone.
@@ -496,20 +609,20 @@ export default class TreelightsPlugin extends Plugin {
     const runs = hasGrammar ? this.runs(source, lang) : this.patternRuns(source);
     if (!runs || (!hasGrammar && !runs.length)) return;
 
-    // class for every source character (undefined = no colour)
+    // class for every source character (undefined = no color)
     const charClass = new Array<string | undefined>(source.length);
     const charTitle = new Array<string | undefined>(source.length);
     for (const r of runs) for (let k = r.from; k < r.to; k++) { charClass[k] = r.cls; charTitle[k] = r.title; }
 
     // Remove Obsidian's built-in highlighting (Prism "token" spans): its
-    // colours are replaced anyway, and its pieces would split Treelights'
+    // colors are replaced anyway, and its pieces would split Treelights'
     // badges. Other plugins' structure (line numbers, line wrappers) stays.
-    // (only when Treelights colours the whole block; otherwise Obsidian's
+    // (only when Treelights colors the whole block; otherwise Obsidian's
     // own highlighting stays and only the pattern badges are added)
     if (hasGrammar) {
       for (const tok of Array.from(code.querySelectorAll("span.token"))) tok.replaceWith(...Array.from(tok.childNodes));
     }
-    code.normalize(); // join neighbouring text pieces
+    code.normalize(); // join neighboring text pieces
 
     // text nodes that hold code (skip line numbers and other widgets)
     const skip = '[class*="line-number"], [class*="linenumber"], [contenteditable="false"], .treelights-skip';
@@ -530,7 +643,7 @@ export default class TreelightsPlugin extends Plugin {
     // Align on visible characters only. The screen may show whitespace
     // differently (trimmed, non-breaking, indentation guides), but the
     // visible characters of the code are the same, in the same order.
-    // Whitespace on screen stays uncoloured, which does not show.
+    // Whitespace on screen stays uncolored, which does not show.
     const visible: number[] = []; // source index of each visible character
     for (let k = 0; k < source.length; k++) if (!/\s/.test(source[k])) visible.push(k);
     let v = 0;
@@ -540,7 +653,7 @@ export default class TreelightsPlugin extends Plugin {
       const titles: (string | undefined)[] = [];
       for (let j = 0; j < text.length; j++) {
         if (/\s/.test(text[j]) || v >= visible.length) {
-          // whitespace inside one coloured run (for example the spaces in
+          // whitespace inside one colored run (for example the spaces in
           // "rgb(61 224 255)") takes the run's class, so a chip stays whole
           const prev = v > 0 ? visible[v - 1] : -1, next = v < visible.length ? visible[v] : -1;
           const inside = prev >= 0 && next >= 0 && charClass[prev] && charClass[prev] === charClass[next]
@@ -573,9 +686,9 @@ export default class TreelightsPlugin extends Plugin {
   }
 
   /**
-   * Another plugin may rebuild a code block after Treelights coloured it
+   * Another plugin may rebuild a code block after Treelights colored it
    * (Codeblock Customizer adds line numbers this way). Watch briefly and
-   * colour again if the colours were wiped, at most three times.
+   * color again if the colors were wiped, at most three times.
    */
   private watchForRebuild(code: HTMLElement, section: HTMLElement, ctx: MarkdownPostProcessorContext) {
     const tries = Number(code.dataset.treelightsTries ?? 0);
@@ -614,7 +727,7 @@ export default class TreelightsPlugin extends Plugin {
   private livePreviewPlugin(plugin: TreelightsPlugin) {
     return ViewPlugin.fromClass(class {
       decorations: DecorationSet = Decoration.none;
-      // Badges and colour chips: "outer" decorations wrap Obsidian's own
+      // Badges and color chips: "outer" decorations wrap Obsidian's own
       // highlighting instead of being split by it, so each stays one piece
       outer: DecorationSet = Decoration.none;
       constructor(view: EditorView) { this.decorations = this.build(view); }
@@ -639,9 +752,23 @@ export default class TreelightsPlugin extends Plugin {
           return Decoration.none;
         }
         const builder = new RangeSetBuilder<Decoration>();
-        const outerBuilder = new RangeSetBuilder<Decoration>();
+        const badges: Range<Decoration>[] = [];
+        const badge = (r: Run, start: number) => badges.push(Decoration.mark({ class: r.cls,
+          ...(r.title ? { attributes: badgeAttrs(r.title) } : {}) }).range(start + r.from, start + r.to));
         const doc = view.state.doc;
         const { from: vFrom, to: vTo } = view.viewport;
+        // Normal text is checked a paragraph at a time, so a private key over
+        // several lines is found; a little past the visible part, in case
+        // one starts or ends outside it.
+        const margin = 80;
+        const textFrom = doc.lineAt(vFrom).number - margin, textTo = doc.lineAt(vTo).number + margin;
+        let para: { start: number; lines: string[] } | undefined;
+        const endPara = () => {
+          if (!para) return;
+          const { start, lines } = para;
+          para = undefined;
+          for (const r of plugin.textRuns(maskInlineCode(lines.join("\n")))) badge(r, start);
+        };
         let line = 1;
         while (line <= doc.lines) {
           const open = doc.line(line);
@@ -651,15 +778,16 @@ export default class TreelightsPlugin extends Plugin {
             if (plugin.patternsOn && open.to >= vFrom && open.from <= vTo) {
               for (const ic of open.text.matchAll(/(`+)([^`]+?)\1(?!`)/g)) {
                 const start = open.from + ic.index + ic[1].length;
-                for (const r of plugin.patternRuns(ic[2])) {
-                  if (!r.chip) continue;
-                  outerBuilder.add(start + r.from, start + r.to, Decoration.mark({ class: r.cls,
-                    ...(r.title ? { attributes: badgeAttrs(r.title) } : {}) }));
-                }
+                for (const r of plugin.patternRuns(ic[2])) if (r.chip) badge(r, start);
               }
             }
+            if (plugin.textPatternsOn && line >= textFrom && line <= textTo && open.text.trim()) {
+              para ??= { start: open.from, lines: [] };
+              para.lines.push(open.text);
+            } else endPara();
             line++; continue;
           }
+          endPara();
           const fence = m[2];
           const lang = normaliseLanguage(m[3] || "");
           let close = line + 1;
@@ -675,8 +803,7 @@ export default class TreelightsPlugin extends Plugin {
                 : plugin.languages.get(lang) ? plugin.runs(code, lang) : undefined;
               if (runs) {
                 for (const r of runs) {
-                  if (r.chip) outerBuilder.add(from + r.from, from + r.to, Decoration.mark({ class: r.cls,
-                    ...(r.title ? { attributes: badgeAttrs(r.title) } : {}) }));
+                  if (r.chip) badge(r, from);
                   else builder.add(from + r.from, from + r.to, Decoration.mark({ class: r.cls }));
                 }
               } else {
@@ -686,7 +813,8 @@ export default class TreelightsPlugin extends Plugin {
           }
           line = close + 1;
         }
-        this.outer = outerBuilder.finish();
+        endPara();
+        this.outer = Decoration.set(badges, true); // sorted: text and inline code take turns
         return builder.finish();
       }
     }, {
@@ -739,7 +867,7 @@ class TreelightsSettingTab extends PluginSettingTab {
   constructor(app: App, private plugin: TreelightsPlugin) { super(app, plugin); }
 
   // Settings are declared as data (Obsidian 1.13+), so each one appears in
-  // Obsidian's settings search. Rows with custom behaviour use "render".
+  // Obsidian's settings search. Rows with custom behavior use "render".
   getSettingDefinitions(): SettingDefinitionItem[] {
     const s = this.plugin.settings;
     const custom = new Set(s.customThemes.map((t) => t.name));
@@ -747,7 +875,7 @@ class TreelightsSettingTab extends PluginSettingTab {
     const themeOptions = Object.fromEntries(themes.map((t) => [t.name, t.name]));
     const tooLarge = 256 * 1024;
 
-    const sub = (name: string, desc: string, key: "securityIndicators" | "secretWarnings" | "hiddenCharacters"): SettingDefinition => ({
+    const sub = (name: string, desc: string, key: "securityIndicators" | "secretWarnings" | "hiddenCharacters" | "securityInText"): SettingDefinition => ({
       name, desc, visible: () => s.securityFeatures,
       render: (setting) => {
         setting.setClass("treelights-sub-setting")
@@ -774,7 +902,7 @@ class TreelightsSettingTab extends PluginSettingTab {
           { name: "Light theme", desc: "Used when Obsidian is in light mode.", control: { type: "dropdown", key: "lightTheme", options: themeOptions } },
           {
             name: "Use the theme's background",
-            desc: "Give code blocks the background colour of the code theme. (Follow Obsidian theme always keeps the Obsidian theme's background.)",
+            desc: "Give code blocks the background color of the code theme. (Follow Obsidian theme always keeps the Obsidian theme's background.)",
             control: { type: "toggle", key: "useThemeBackground" },
           },
         ],
@@ -785,7 +913,7 @@ class TreelightsSettingTab extends PluginSettingTab {
         items: [
           {
             name: "Import a Helix theme",
-            desc: "Choose a Helix theme file (.toml). Treelights reads its colours only; nothing in the file is run.",
+            desc: "Choose a Helix theme file (.toml). Treelights reads its colors only; nothing in the file is run.",
             render: (setting) => {
               setting.addButton((b) => b.setButtonText("Choose file").onClick(() => {
                 // Settings may be in its own window: the file picker must belong to
@@ -849,8 +977,8 @@ class TreelightsSettingTab extends PluginSettingTab {
             },
           },
           {
-            name: "Colour previews",
-            desc: "Show colour codes such as #ff6b1a, rgb() and hsl() on their own colour.",
+            name: "Color previews",
+            desc: "Show color codes such as #ff6b1a, rgb() and hsl() on their own color.",
             control: { type: "toggle", key: "colourPreviews" },
           },
           {
@@ -861,6 +989,7 @@ class TreelightsSettingTab extends PluginSettingTab {
           sub("Security indicators", "Show indicators as alert badges: IP and MAC addresses, registry keys, file hashes and wallet addresses (red); URLs and domains, also defanged (blue); email addresses and file paths (green); CVE and CWE IDs (amber); MITRE ATT&CK IDs (magenta). Hover over one to see what it is. Cmd-click (Ctrl-click on Windows and Linux) a CVE, CWE or ATT&CK ID to open its page in your browser.", "securityIndicators"),
           sub("Secret warnings", "Flag credentials that should not be kept in notes: cloud and AI provider API keys, GitHub, GitLab and Slack tokens, JSON Web Tokens and private keys. Shown with yellow and black hazard stripes. Treelights only looks; nothing is sent anywhere.", "secretWarnings"),
           sub("Hidden characters", "Make invisible characters visible: zero-width characters, text-direction controls (as used in \"Trojan Source\" attacks), hidden tag text (used to smuggle instructions to AI tools) and look-alike letters from other alphabets inside a word, shown as cyan markers such as ⟨ZWSP⟩.", "hiddenCharacters"),
+          sub("Check normal text too", "Also mark IP, MAC and email addresses, CVE, CWE and ATT&CK IDs, secrets and hidden characters outside code: in paragraphs, lists and tables. Turn this off to mark them only in code blocks and inline code. Treelights recognizes formats, not meaning, so text without a badge is not necessarily safe to share.", "securityInText"),
         ],
       },
       {

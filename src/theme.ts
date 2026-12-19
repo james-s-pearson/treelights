@@ -8,7 +8,7 @@ export interface Style {
   underline?: boolean;
   undercurl?: boolean;
   strikethrough?: boolean;
-  preview?: boolean; // chip: rounded background with an outline (colour previews, alert badges)
+  preview?: boolean; // chip: rounded background with an outline (color previews, alert badges)
   marker?: string; // text shown before the styled text (warning sign, name of an invisible character)
   isolate?: boolean; // contain text-direction control characters so they cannot reorder the line
 }

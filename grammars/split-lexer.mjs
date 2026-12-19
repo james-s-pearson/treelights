@@ -2,7 +2,7 @@
 // smaller functions, without changing what it does.
 //
 // Why: V8 13.8 (Obsidian 1.15 / Electron 37) runs out of compiler memory
-// when its optimising compiler (TurboFan) compiles a very large
+// when its optimizing compiler (TurboFan) compiles a very large
 // WebAssembly function, and that kills the whole Obsidian window. The Vim
 // grammar's ts_lex is one function of about 36,000 lines (3,504 states,
 // about 800 KB of WebAssembly). Split into parts of a few hundred states,

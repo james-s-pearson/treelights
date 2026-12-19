@@ -1,9 +1,9 @@
 // Treelights highlighting engine.
 //
 // Parses code with Tree-sitter and runs Neovim-style highlight and
-// injection queries, producing coloured spans. It mirrors how Neovim's
+// injection queries, producing colored spans. It mirrors how Neovim's
 // Tree-sitter highlighter decides which capture wins on each character,
-// so a Neovim colour scheme exported to a theme file looks the same.
+// so a Neovim color scheme exported to a theme file looks the same.
 //
 // The engine has no Obsidian dependency: the plugin and the Node tests
 // both use it.
@@ -82,7 +82,7 @@ export function luaPatternToRegex(pattern: string): string {
  * - drop ";; extends" / "; inherits" headers (combining is done by the caller)
  * - rewrite #lua-match? as #match? with an equivalent regex
  * - drop Neovim's capture-scoped "#set! @capture key value" (link targets,
- *   comment strings): it has no effect on colours and web-tree-sitter
+ *   comment strings): it has no effect on colors and web-tree-sitter
  *   only accepts "#set! key value"
  */
 export function prepareQuery(text: string): string {
@@ -270,7 +270,7 @@ export const LANGUAGE_ALIASES: Record<string, string> = {
  * extmarks: higher priority wins, then injected code over its host, then
  * the later capture. Returns, for each character, the winning span index
  * (or -1), considering only captures that the `hasStyle` callback says
- * actually set a style (captures without a colour let lower ones show).
+ * actually set a style (captures without a color let lower ones show).
  */
 export function paint(text: string, spans: Span[], hasStyle: (s: Span) => boolean): Int32Array {
   const winner = new Int32Array(text.length).fill(-1);

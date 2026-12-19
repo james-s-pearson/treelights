@@ -12,7 +12,7 @@ const lum = (hex: string) => {
 };
 const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-test("Neon Alley themes: every colour reaches 4.5:1 on the background", () => {
+test("Neon Alley themes: every color reaches 4.5:1 on the background", () => {
   for (const f of ["neon-alley-dark.json", "neon-alley-light.json"]) {
     const t = load(f);
     for (const [capture, s] of Object.entries<{ fg?: string }>(t.captures)) {
@@ -23,7 +23,7 @@ test("Neon Alley themes: every colour reaches 4.5:1 on the background", () => {
   }
 });
 
-test("Follow Obsidian theme uses only Obsidian's code colours and keeps its background", () => {
+test("Follow Obsidian theme uses only Obsidian's code colors and keeps its background", () => {
   const t = load("obsidian.json");
   assert.equal(t.background, undefined);
   assert.equal(t.foreground, undefined);

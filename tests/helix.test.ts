@@ -49,7 +49,7 @@ blue = "#82aaff"
 const parse = (text: string) => parseToml(text, toml);
 const none = () => undefined;
 
-test("palette, terminal colours and Helix's longest-match fallback", () => {
+test("palette, terminal colors and Helix's longest-match fallback", () => {
   const { theme, missingParents } = helixToTheme({ name: "base", data: parse(BASE) }, CAPTURES, none);
   const c = theme.captures;
   assert.deepEqual(missingParents, []);
@@ -58,7 +58,7 @@ test("palette, terminal colours and Helix's longest-match fallback", () => {
   assert.equal(theme.type, "dark");
   assert.deepEqual(c["keyword"], { fg: "#fca7ea", italic: true });
   assert.deepEqual(c["keyword.conditional"], { fg: "#aabbcc", bold: true }); // unknown modifier ignored
-  assert.deepEqual(c["keyword.return"], { fg: "#cd00cd" }); // falls back to keyword.control ("magenta" terminal colour)
+  assert.deepEqual(c["keyword.return"], { fg: "#cd00cd" }); // falls back to keyword.control ("magenta" terminal color)
   assert.deepEqual(c["keyword.function"], { fg: "#fca7ea", italic: true }); // falls back to keyword
   assert.deepEqual(c["number"], { fg: "#ff966c" });
   assert.deepEqual(c["number.float"], { fg: "#ff966c" });
@@ -69,7 +69,7 @@ test("palette, terminal colours and Helix's longest-match fallback", () => {
   assert.deepEqual(c["variable.member"], { fg: "#4fd6be" });
   assert.deepEqual(c["module"], { fg: "#86e1fc" });
   assert.deepEqual(c["function.method.call"], { fg: "#82aaff" });
-  assert.equal(c["type.builtin"], undefined); // invalid colour is ignored
+  assert.equal(c["type.builtin"], undefined); // invalid color is ignored
   assert.deepEqual(c["tag.attribute"], { fg: "#4fd6be" });
   assert.deepEqual(c["markup.strong"], { bold: true });
 });

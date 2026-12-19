@@ -27,8 +27,8 @@
       (ref
         (var) @variable))))
 
-; strings, numbers and booleans keep their own colours inside function
-; arguments (Neovim's rules colour whole arguments as parameters)
+; strings, numbers and booleans keep their own colors inside function
+; arguments (Neovim's rules color whole arguments as parameters)
 (fn_args
   (expr
     (term

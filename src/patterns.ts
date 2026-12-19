@@ -1,5 +1,5 @@
-// Pattern highlights drawn on top of Tree-sitter's colours:
-// - colour previews (#rrggbb, rgb(), hsl() shown on their own colour)
+// Pattern highlights drawn on top of Tree-sitter's colors:
+// - color previews (#rrggbb, rgb(), hsl() shown on their own color)
 // - security indicators (IP, MAC and email addresses, URLs, registry
 //   keys, wallet addresses, CVE/CWE and ATT&CK IDs, file hashes), for
 //   security notes
@@ -12,13 +12,13 @@ export interface PatternMatch {
   end: number;
   kind: string; // for example "colour", "ipv4", "cve"
   label: string; // shown on hover
-  colour?: string; // colour previews: the colour as #rrggbb
+  colour?: string; // color previews: the color as #rrggbb
   link?: { url: string; site: string }; // reference page for IDs
   marker?: string; // shown before the match (for example a warning sign or a name for an invisible character)
 }
 
 // ---------------------------------------------------------------------
-// Colour previews
+// Color previews
 
 const hex2 = (n: number) => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, "0");
 
@@ -38,7 +38,7 @@ export function findColours(text: string): PatternMatch[] {
   for (const m of text.matchAll(hexRe)) {
     let h = m[1];
     if (h.length <= 4) h = [...h].map((c) => c + c).join("");
-    out.push({ start: m.index, end: m.index + m[0].length, kind: "colour", label: "Colour", colour: `#${h.slice(0, 6).toLowerCase()}` });
+    out.push({ start: m.index, end: m.index + m[0].length, kind: "colour", label: "Color", colour: `#${h.slice(0, 6).toLowerCase()}` });
   }
   const fnRe = /\b(rgba?|hsla?)\(\s*([\d.]+(?:deg|%)?)\s*[,\s]\s*([\d.]+%?)\s*[,\s]\s*([\d.]+%?)\s*(?:[,/]\s*[\d.]+%?\s*)?\)/gi;
   for (const m of text.matchAll(fnRe)) {
@@ -49,12 +49,12 @@ export function findColours(text: string): PatternMatch[] {
     } else {
       colour = hslToHex(parseFloat(m[2]), num(m[3].endsWith("%") ? m[3] : m[3] + "%", 1), num(m[4].endsWith("%") ? m[4] : m[4] + "%", 1));
     }
-    out.push({ start: m.index, end: m.index + m[0].length, kind: "colour", label: "Colour", colour });
+    out.push({ start: m.index, end: m.index + m[0].length, kind: "colour", label: "Color", colour });
   }
   return out;
 }
 
-/** Black or white text, whichever reads better on the colour. */
+/** Black or white text, whichever reads better on the color. */
 export function textOn(colour: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16) / 255)
     .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -196,11 +196,23 @@ const INVISIBLE: Record<number, [string, string]> = {
   0x2063: ["IS", "invisible separator"], 0x2064: ["IP", "invisible plus"],
   0x2066: ["LRI", "left-to-right isolate"], 0x2067: ["RLI", "right-to-left isolate"],
   0x2068: ["FSI", "first strong isolate"], 0x2069: ["PDI", "pop directional isolate"],
-  0xfeff: ["BOM", "zero-width no-break space"],
+  0xfeff: ["BOM", "zero-width no-break space"], 0x3164: ["HF", "Hangul filler (blank)"],
+  0xffa0: ["HWHF", "half-width Hangul filler (blank)"],
 };
 
 export function findHidden(text: string): PatternMatch[] {
   const out: PatternMatch[] = [];
+  // Variation selectors pick a character's style (one after an emoji is
+  // normal). Several in a row, or one after a plain letter, can carry data.
+  for (const m of text.matchAll(/[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]+/gu)) {
+    const all = [...m[0]].map((c) => c.codePointAt(0)!);
+    if (all.length === 1 && normalSelector(charBefore(text, m.index), all[0])) continue;
+    const bytes = Uint8Array.from(all, (c) => (c < 0xfe10 ? c - 0xfe00 : c - 0xe0100 + 16));
+    const said = new TextDecoder().decode(bytes).replace(/[^\x20-\x7e]/g, "").slice(0, 200);
+    out.push({ start: m.index, end: m.index + m[0].length, kind: "hidden",
+      label: `Hidden data (${all.length} variation selector${all.length === 1 ? "" : "s"})${said.length > 3 ? `: "${said}"` : ""}`,
+      marker: "⟨hidden data⟩" });
+  }
   // Unicode tag characters (U+E0000 to U+E007F) hide ASCII text: show it
   for (const m of text.matchAll(/[\u{E0000}-\u{E007F}]+/gu)) {
     const hidden = [...m[0]].map((c) => String.fromCodePoint(c.codePointAt(0)! - 0xe0000)).join("").replace(/[^\x20-\x7e]/g, "");
@@ -229,13 +241,107 @@ export function findHidden(text: string): PatternMatch[] {
   return out.sort((a, b) => a.start - b.start);
 }
 
+const charBefore = (text: string, i: number) => [...text.slice(Math.max(0, i - 2), i)].pop() ?? "";
+const charAfter = (text: string, i: number) => (i < text.length ? String.fromCodePoint(text.codePointAt(i)!) : "");
+
+/** Whether a single variation selector belongs after this character. */
+function normalSelector(before: string, code: number): boolean {
+  if (code === 0xfe0e || code === 0xfe0f) return /[\p{Emoji}\p{S}\p{P}]/u.test(before);
+  if (code >= 0xe0100) return /\p{Script=Han}/u.test(before);
+  return /[^\x00-\x7f]/.test(before) && !/\p{Script=Latin}/u.test(before);
+}
+
+// Writing systems in which an invisible character is part of normal spelling
+const JOINING = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Mongolian}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
+const UNSPACED = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const RTL = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/gu;
+const INVISIBLE_CHAR = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u3164\uFFA0\uFE00-\uFE0D\u{E0000}-\u{E01EF}]/u;
+// The only flags built from tag characters: England, Scotland and Wales
+const TAG_FLAGS: ReadonlySet<string> = new Set(["gbeng", "gbsct", "gbwls"].map((f) =>
+  [...f].map((c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join("") + "\u{E007F}"));
+// Cyrillic and Greek letters that can pass for a Latin letter
+const LOOK_ALIKE = /^[асеорхуіјѕһԁԛԝӏАВЕКМНОРСТХІЈЅУҮονιρΑΒΕΖΗΙΚΜΝΟΡΤΥΧ]$/u;
+
+/**
+ * Hidden characters in normal text. Everyday writing uses some of them
+ * (emoji, flags, Persian, Thai, Hebrew), so those uses are left alone, each
+ * only in the exact place it belongs: two invisible characters in a row are
+ * always marked. Code has no such exceptions.
+ */
+export function findHiddenInText(text: string): PatternMatch[] {
+  if (!/[^\x00-\x7f]/.test(text)) return [];
+  const seen: Seen = {};
+  return findHidden(text).filter((m) => !normalInText(text, m, seen)).map((m) =>
+    // one fixed marker: the text itself is in the tooltip
+    (m.marker?.startsWith("⟨hidden: ") ? { ...m, marker: "⟨hidden text⟩" } : m));
+}
+
+/** The last line and word checked, so each is read once however many marks it has. */
+interface Seen {
+  line?: { from: number; to: number; rtl: number; letters: number };
+  word?: { from: number; to: number; spoofed: boolean };
+}
+
+function normalInText(text: string, m: PatternMatch, seen: Seen): boolean {
+  const s = text.slice(m.start, m.end);
+  const code = s.codePointAt(0)!;
+  const before = charBefore(text, m.start), after = charAfter(text, m.end);
+  if (code >= 0xe0000 && code <= 0xe007f) return before === "\u{1F3F4}" && TAG_FLAGS.has(s);
+  if (m.marker === undefined) return !spoofedWord(text, m.start, seen);
+  if (s.length > 1 || INVISIBLE_CHAR.test(before) || INVISIBLE_CHAR.test(after)) return false;
+  switch (code) {
+    case 0x200d: // joins emoji into one, or shapes a letter
+      if (/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F]/u.test(before) && /\p{Extended_Pictographic}/u.test(after)) return true;
+      return JOINING.test(before);
+    case 0x200c: return JOINING.test(before);
+    case 0x180e: return /\p{Script=Mongolian}/u.test(before);
+    case 0x200b: return UNSPACED.test(before) && UNSPACED.test(after);
+    case 0x00ad: return /\p{L}/u.test(before) && /\p{L}/u.test(after); // a place to hyphenate a word
+    case 0x200e: case 0x200f: case 0x061c: return lineAround(text, m.start, seen).rtl > 0;
+    case 0x202a: case 0x202b: case 0x202c: case 0x2066: case 0x2067: case 0x2068: case 0x2069: {
+      const { rtl, letters } = lineAround(text, m.start, seen);
+      return rtl > 0 && rtl * 2 >= letters; // mostly right-to-left
+    }
+    default: return false; // overrides (LRO, RLO) and the rest are always marked
+  }
+}
+
+function lineAround(text: string, i: number, seen: Seen) {
+  if (seen.line && i >= seen.line.from && i < seen.line.to) return seen.line;
+  const end = text.indexOf("\n", i);
+  const from = text.lastIndexOf("\n", i - 1) + 1, to = end < 0 ? text.length : end;
+  const line = text.slice(from, to);
+  return (seen.line = { from, to, rtl: line.match(RTL)?.length ?? 0, letters: line.match(/\p{L}/gu)?.length ?? 0 });
+}
+
+/**
+ * Whether the mixed-alphabet word at this place could pass for a Latin
+ * one: every foreign letter is a look-alike. Units and formulas (kΩ, ΔT,
+ * ρgh) and Latin words with Cyrillic endings are not.
+ */
+function spoofedWord(text: string, at: number, seen: Seen): boolean {
+  if (seen.word && at >= seen.word.from && at < seen.word.to) return seen.word.spoofed;
+  let from = at, to = at;
+  while (from > 0 && /[\p{L}\p{M}]/u.test(text[from - 1])) from--;
+  while (to < text.length && /[\p{L}\p{M}]/u.test(text[to])) to++;
+  const letters = [...text.slice(from, to)];
+  const foreign = letters.filter((c) => /[\p{Script=Cyrillic}\p{Script=Greek}]/u.test(c));
+  const latin = letters.filter((c) => /\p{Script=Latin}/u.test(c)).length;
+  const spoofed = foreign.every((c) => LOOK_ALIKE.test(c))
+    && latin >= (foreign.some((c) => /\p{Script=Greek}/u.test(c)) ? 3 : 1);
+  seen.word = { from, to, spoofed };
+  return spoofed;
+}
+
 const HASH_LABELS: Record<number, string> = { 32: "MD5 hash", 40: "SHA-1 hash", 64: "SHA-256 hash", 128: "SHA-512 hash" };
 
-export function findSecurity(text: string): PatternMatch[] {
+/** Find security indicators; "only" limits the search to some kinds. */
+export function findSecurity(text: string, only?: ReadonlySet<string>): PatternMatch[] {
   const out: PatternMatch[] = [];
   const taken: Array<[number, number]> = [];
   const free = (s: number, e: number) => !taken.some(([a, b]) => s < b && a < e);
   for (const p of SECURITY) { // earlier kinds win overlaps (URLs before the IPs inside them)
+    if (only && !only.has(p.kind)) continue;
     for (const m of text.matchAll(p.re)) {
       const s = m.index, e = s + m[0].length;
       if (p.check && !p.check(m[0])) continue;
@@ -247,6 +353,56 @@ export function findSecurity(text: string): PatternMatch[] {
     }
   }
   return out.sort((a, b) => a.start - b.start);
+}
+
+// ---------------------------------------------------------------------
+// Normal text: paragraphs, lists, tables, headings and quotes. Marked there:
+// what identifies a person, a device or a network, and reference IDs (CVE,
+// CWE, ATT&CK). URLs and file paths are left out: ordinary notes are full
+// of them.
+
+const TEXT_KINDS: ReadonlySet<string> = new Set(["ipv4", "ipv6", "mac", "email", "cve", "cwe", "attack"]);
+
+/** Reference IDs: public, and opened in the browser with Cmd/Ctrl-click. */
+const REFERENCE_KINDS: ReadonlySet<string> = new Set(["cve", "cwe", "attack"]);
+
+// Wikilinks, Markdown links, web addresses and tags as written in a note
+// (lengths are capped so odd text cannot slow typing down)
+const LINKED = /\[\[[^\]\n]{0,500}\]\]|\[[^\]\n]{0,500}\](?:\([^)\n]{0,2000}\)|\[[^\]\n]{0,500}\])|\b[a-z][a-z0-9+.-]{0,20}:\/\/[^\s<>]+|(?<![^\s])#[\p{L}\p{N}_/-]+/giu;
+
+// The number ranges MITRE uses, so "T2024" or "T1000" in a sentence is not
+// taken for an ATT&CK ID (in code, any T and four digits still counts)
+const ATTACK_IN_TEXT = /^(?:T(?:08\d\d|1(?!000)[0-7]\d\d)(?:\.\d{3})?|TA0[01]\d\d)$/;
+
+/**
+ * Security indicators for normal text. URLs are not searched for, so an
+ * address inside one (http://192.0.2.1/admin) is still found. A reference
+ * ID that is already part of a link or tag is left alone, so clicking it
+ * does only what the note's own link does.
+ */
+export function findInText(text: string): PatternMatch[] {
+  const found = findSecurity(text, TEXT_KINDS);
+  const links = found.some((m) => REFERENCE_KINDS.has(m.kind))
+    ? Array.from(text.matchAll(LINKED), (l) => [l.index, l.index + l[0].length]) : [];
+  return found.filter((m) => {
+    if (REFERENCE_KINDS.has(m.kind)) {
+      if (m.kind === "attack" && !ATTACK_IN_TEXT.test(text.slice(m.start, m.end))) return false;
+      return !links.some(([a, b]) => m.start < b && a < m.end);
+    }
+    if (m.kind !== "ipv6") return true;
+    // "::" is common in notes (flashcards, "key:: value" fields), so an
+    // IPv6 address needs a digit, and not only a short number before "::"
+    const s = text.slice(m.start, m.end);
+    return /\d/.test(s) && !/^[0-9a-fA-F]{1,3}::$/.test(s);
+  });
+}
+
+/**
+ * Blank out inline code (it has its own, fuller check), keeping every
+ * position the same.
+ */
+export function maskInlineCode(text: string): string {
+  return text.replace(/(`+)([^`]+?)\1(?!`)/g, (m) => m.replace(/[^\n]/g, " "));
 }
 
 /** The public reference page for a CVE, CWE or ATT&CK ID. */
@@ -339,7 +495,7 @@ export function bech32Valid(s: string): boolean {
 
 /**
  * Alert badges for security indicators: solid, saturated backgrounds that
- * are the same in every theme and unlike any syntax colour, so an
+ * are the same in every theme and unlike any syntax color, so an
  * indicator cannot be mistaken for ordinary code.
  */
 export const ALERT_STYLE: Record<string, { fg: string; bg: string }> = {

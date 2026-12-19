@@ -15,6 +15,9 @@ the tests and this README were generated with Claude (Anthropic's AI)
 through many rounds of my feedback. See [SECURITY.md](SECURITY.md) for
 how the build is checked.
 
+Read how it was designed, tested and released in the
+[Treelights write-up](https://github.com/james-s-pearson/Cybersecurity-Portfolio/tree/main/released-software/treelights-plugin).
+
 ## Features
 
 **Highlighting**
@@ -71,6 +74,24 @@ how the build is checked.
 
 These work in every code block, including plain text and logs, and in
 inline code.
+
+**In normal text too:** IP, MAC and email addresses, CVE, CWE and ATT&CK
+IDs, secrets and hidden characters are also marked in paragraphs,
+headings, lists, tables and callouts ("Check normal text too" turns this
+off). An ID that is already part of a link or tag is left alone. URLs,
+file paths and hashes are marked only in code.
+
+**Pasted text can carry hidden instructions** meant for an AI tool that
+reads your notes later. Treelights marks text hidden in invisible
+characters, and hovering shows what it says when it can be read. Normal
+uses in emoji, flags, and languages such as Persian, Hebrew and Thai are
+left alone. It does not look for instructions hidden in other ways, such
+as in comments or in text styled to be invisible.
+
+**No badge does not mean safe to share.** Treelights recognizes formats,
+not meaning. It cannot know that a person's name, a street address or a
+device name is private, and it does not check note properties. Read a
+note yourself before you publish it.
 
 ![Hovering each security badge shows what it is](images/02-security-features.gif)
 

@@ -2,7 +2,7 @@
 //
 // The TOML is read with the Tree-sitter TOML grammar Treelights already
 // bundles, by a strict converter: any parse error rejects the file. A
-// theme is data only: colours and font styles. Nothing in it is run.
+// theme is data only: colors and font styles. Nothing in it is run.
 //
 // Helix and Neovim name highlight scopes slightly differently (Helix says
 // "keyword.control.conditional" where Neovim says "keyword.conditional").
@@ -147,7 +147,7 @@ function findError(node: Node): Node | undefined {
 // ---------------------------------------------------------------------
 // Helix -> Treelights
 
-/** Helix's default palette: the 16 terminal colours (xterm defaults). */
+/** Helix's default palette: the 16 terminal colors (xterm defaults). */
 const TERMINAL: Record<string, string> = {
   black: "#000000", red: "#cd0000", green: "#00cd00", yellow: "#cdcd00",
   blue: "#0000ee", magenta: "#cd00cd", cyan: "#00cdcd", gray: "#7f7f7f",

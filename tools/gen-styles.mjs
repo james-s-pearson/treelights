@@ -5,7 +5,7 @@
 // A session uses about 35 styles; 256 slots leave plenty of room.
 //
 // No !important: the properties that must win over Obsidian's and the
-// theme's own code colours use the scope ":is(.treelights-on, #treelights)".
+// theme's own code colors use the scope ":is(.treelights-on, #treelights)".
 // It matches exactly what ".treelights-on" matches (no element has that
 // id), but counts with an id's weight, so it outranks class-based theme
 // rules. Every other property keeps the plain ".treelights-on" scope.

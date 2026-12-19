@@ -1,7 +1,7 @@
-// Builds Treelights' own theme files from named colour roles:
+// Builds Treelights' own theme files from named color roles:
 // - Neon Alley (dark and light), in the palette of the Neon Alley
 //   Obsidian theme
-// - Follow Obsidian theme: uses the code colours of whatever Obsidian
+// - Follow Obsidian theme: uses the code colors of whatever Obsidian
 //   theme is active (the --code-* variables), assigned the way Obsidian's
 //   own highlighter assigns them
 // Usage: node tools/make-themes.mjs   (writes themes/*.json)
@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** Capture -> colour role (plus style), shared by every generated theme. */
+/** Capture -> color role (plus style), shared by every generated theme. */
 const ROLES = {
   variable: "text",
   "variable.builtin": "builtin",
@@ -75,7 +75,7 @@ function build(name, type, palette, extra = {}) {
   return { name, type, ...extra, source: "Treelights (tools/make-themes.mjs)", captures };
 }
 
-// Neon Alley palettes (from the Neon Alley theme's dark and light colours)
+// Neon Alley palettes (from the Neon Alley theme's dark and light colors)
 const neonDark = {
   text: "#eceef2", comment: "#8c93a0", operator: "#a0a6b2", punctuation: "#a0a6b2",
   keyword: "#ff3fd2", function: "#3de0ff", type: "#4da3ff", string: "#b6ff3b",
@@ -89,7 +89,7 @@ const neonLight = {
   special: "#b0129a",
 };
 
-// Obsidian's code colour variables, assigned as Obsidian assigns them to
+// Obsidian's code color variables, assigned as Obsidian assigns them to
 // its own highlighter's tokens (function, keyword, string, value, ...)
 const obsidian = {
   text: "var(--code-normal)", comment: "var(--code-comment)", operator: "var(--code-operator)",

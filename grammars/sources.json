@@ -17,7 +17,7 @@
       "url": "https://github.com/tree-sitter-grammars/tree-sitter-vim",
       "revision": "039c8d0aa1deae00ddeb0374dd70bcc0ec56938d",
       "splitLexer": 8,
-      "_note": "Lexer split into 8 functions at build time (grammars/split-lexer.mjs): one 800 KB function crashed Obsidian's V8 13.8 optimising compiler."
+      "_note": "Lexer split into 8 functions at build time (grammars/split-lexer.mjs): one 800 KB function crashed Obsidian's V8 13.8 optimizing compiler."
     },
     "printf": {
       "url": "https://github.com/tree-sitter-grammars/tree-sitter-printf",

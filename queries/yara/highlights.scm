@@ -30,8 +30,8 @@
   key: (identifier) @property)
 
 ; Strings section. String names ($a, #a, @a, !a, $a*) are what a
-; condition works on, so they get the parameter colour rather than the
-; plain variable colour.
+; condition works on, so they get the parameter color rather than the
+; plain variable color.
 [
   (string_identifier)
   (string_wildcard)
@@ -56,7 +56,7 @@
 (hex_byte) @number
 
 ; wildcards (??, A?), negations (~00) and jumps ([2-4]) are the special
-; parts of a hex pattern, coloured like escape sequences in a string
+; parts of a hex pattern, colored like escape sequences in a string
 ((hex_byte) @string.escape
   (#match? @string.escape "[?~]"))
 

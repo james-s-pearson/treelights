@@ -13,7 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const wasmDir = path.join(root, "build/wasm");
 // Grammars left out of the plugin, with the reason (none at present).
 // History: "vim" was left out because its lexer, one function of about
-// 800 KB of WebAssembly, ran V8 13.8's optimising compiler out of memory
+// 800 KB of WebAssembly, ran V8 13.8's optimizing compiler out of memory
 // and crashed Obsidian's window. grammars/split-lexer.mjs now splits it
 // into eight functions at build time (sources.json "splitLexer").
 const EXCLUDED = new Set([]);
