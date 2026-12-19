@@ -248,14 +248,14 @@ const charAfter = (text: string, i: number) => (i < text.length ? String.fromCod
 function normalSelector(before: string, code: number): boolean {
   if (code === 0xfe0e || code === 0xfe0f) return /[\p{Emoji}\p{S}\p{P}]/u.test(before);
   if (code >= 0xe0100) return /\p{Script=Han}/u.test(before);
-  return /[^\x00-\x7f]/.test(before) && !/\p{Script=Latin}/u.test(before);
+  return /[\u0080-\uffff]/.test(before) && !/\p{Script=Latin}/u.test(before);
 }
 
 // Writing systems in which an invisible character is part of normal spelling
 const JOINING = /[\p{Script=Arabic}\p{Script=Syriac}\p{Script=Mongolian}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}]/u;
 const UNSPACED = /[\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 const RTL = /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/gu;
-const INVISIBLE_CHAR = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u3164\uFFA0\uFE00-\uFE0D\u{E0000}-\u{E01EF}]/u;
+const INVISIBLE_CHAR = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u3164\uFFA0\u{E0000}-\u{E01EF}]|[\uFE00-\uFE0D]/u;
 // The only flags built from tag characters: England, Scotland and Wales
 const TAG_FLAGS: ReadonlySet<string> = new Set(["gbeng", "gbsct", "gbwls"].map((f) =>
   [...f].map((c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join("") + "\u{E007F}"));
@@ -269,7 +269,7 @@ const LOOK_ALIKE = /^[асеорхуіјѕһԁԛԝӏАВЕКМНОРСТХІЈЅ
  * always marked. Code has no such exceptions.
  */
 export function findHiddenInText(text: string): PatternMatch[] {
-  if (!/[^\x00-\x7f]/.test(text)) return [];
+  if (!/[\u0080-\uffff]/.test(text)) return [];
   const seen: Seen = {};
   return findHidden(text).filter((m) => !normalInText(text, m, seen)).map((m) =>
     // one fixed marker: the text itself is in the tooltip
