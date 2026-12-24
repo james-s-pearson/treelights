@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
-const BUDGET = 4_500_000; // bytes
+const BUDGET = 4_750_000; // bytes
 
 test("main.js stays within the size budget", (t) => {
   const file = path.join(import.meta.dirname, "..", "main.js");

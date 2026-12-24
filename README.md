@@ -22,7 +22,7 @@ Read how it was designed, tested and released in the
 
 **Highlighting**
 
-- Tree-sitter grammars for 31 languages: Bash, C, C++, CSS, diff,
+- Tree-sitter grammars for 32 languages: Bash, C, C#, C++, CSS, diff,
   Dockerfile, git config, .gitattributes, .gitignore, HCL, HTML, INI,
   Java, JavaScript, JSON, JSON5, KQL (Kusto), Lua, Markdown,
   PowerShell, Python, Rego, SQL, Terraform, TOML, TSX, TypeScript, Vim
@@ -127,7 +127,7 @@ Phone and tablet support is planned for a later version.
 
 - A grammar can mark unusual or newer syntax as an error and color it
   less; for example the KQL grammar dates from 2023.
-- The plugin file is about 4 MB, because every grammar is included so
+- The plugin file is about 4.6 MB, because every grammar is included so
   nothing has to be downloaded.
 - Desktop only for now: Treelights does not yet load in Obsidian on
   phones and tablets. Windows and Linux are not yet tested.

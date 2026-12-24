@@ -19,6 +19,9 @@
     "c": {
       "sha256": "36ebf9ce82e3af95f65d47bb37f6959643aac70a274ad119786568a3b16f3399"
     },
+    "c_sharp": {
+      "sha256": "14c232d645b706f7b6dad37e94fa25d788a0006425efe3f8df905deca9d32875"
+    },
     "comment": {
       "sha256": "b4aed30d5ea03aa6f7a27628f433304bd378212ce88726acf08f0923d6aeada1"
     },
