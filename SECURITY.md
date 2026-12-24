@@ -104,10 +104,11 @@ JavaScript.
    the build regenerates its parser from `grammar.js` and stops unless
    the result matches the committed `src/` exactly, so the code that runs
    always matches the definition anyone can read.
-7. **Changes to upstream code.** Two grammars and the runtime are
-   changed at build time. The grammars are changed on a temporary copy
-   of the pinned source; the source itself and its pin stay untouched,
-   and the result is fingerprinted like any other grammar:
+7. **Changes to upstream code.** Two grammars, the compiler label and
+   the runtime are changed at build time. The grammars are changed on a
+   temporary copy of the pinned source; the source itself and its pin
+   stay untouched, and the result is fingerprinted like any other
+   grammar:
    - The Vim grammar's lexer is split into eight functions
      (`grammars/split-lexer.mjs`) so Obsidian can compile it. The script
      moves code without changing it and stops if the generated code is
@@ -118,6 +119,10 @@ JavaScript.
      `limit`, `top` and `count` (`grammars/patches/kusto.json`). The
      patch is applied to the grammar's JSON form and the parser is
      regenerated from it, so none of the grammar's own JavaScript runs.
+   - The Windows WASI SDK leaves "-wasi-sdk" out of the compiler version
+     it writes into each grammar. The build adds it
+     (`grammars/compiler-label.mjs`), so Windows gives the same bytes as
+     macOS and Linux.
    - In the bundled copy of web-tree-sitter (`esbuild.config.mjs`),
      three kinds of code that Treelights never uses are replaced with an
      error: the Node.js branch that reads files with Node's `fs` module;
@@ -148,6 +153,30 @@ For version 1.0 the release files are built on the maintainer's Mac and
 uploaded by hand. A GitHub Actions build that reproduces them is
 planned once the Linux build tools have been reviewed and fingerprinted.
 
+## Building on a new platform
+
+Build tools are fingerprinted per platform, so the first build on a new
+one stops. To add it:
+
+1. Download the platform's `tree-sitter` program and WASI SDK from their
+   GitHub release pages, in the versions the build uses, and compare each
+   file's SHA-256 with the digest shown there.
+2. Check that the unpacked `tree-sitter` program is identical to the one
+   in `node_modules/tree-sitter-cli/`. Unpack the WASI SDK and set
+   `TREE_SITTER_WASI_SDK_PATH` to its folder.
+3. Record both tools:
+
+   ```sh
+   npm run build:grammars -- --update-tools
+   ```
+
+   They are recorded only if every grammar they compile matches its
+   existing fingerprint.
+4. Review the diff of `grammars/checksums.json`. Only `tools` may change.
+
+Do not use `--update-pins` for this: it replaces the grammar
+fingerprints, so a faulty toolchain would go unnoticed.
+
 ## Updating a dependency
 
 Nothing updates automatically. To update a grammar, tool or package:
@@ -162,7 +191,9 @@ Nothing updates automatically. To update a grammar, tool or package:
    npm run build:grammars -- --update-pins
    ```
 
-5. Review the diff of `grammars/checksums.json` and test in Obsidian
+5. If the `tree-sitter` program or the WASI SDK changed, record it on the
+   other platforms too (see "Building on a new platform").
+6. Review the diff of `grammars/checksums.json` and test in Obsidian
    before releasing.
 
 A new grammar from a small or unknown maintainer gets a full read of its

@@ -1,0 +1,2 @@
+# Fingerprints and generated-file checks compare bytes, so every platform checks out LF.
+* text=auto eol=lf

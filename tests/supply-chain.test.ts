@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { withSdkLabel } from "../grammars/compiler-label.mjs";
 import { ALLOWED_IMPORTS, checkGrammars, checksumsFile, embeddedJavaScript, forbiddenImports, root } from "../tools/supply-chain.mjs";
 
 const wasmDir = path.join(root, "build/wasm");
@@ -61,6 +62,18 @@ test("a changed grammar is caught", async () => {
     assert.equal(problems.length, 1);
     assert.match(problems[0], /does not match its fingerprint/);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test("the Windows compiler label becomes the one macOS and Linux write", () => {
+  const moduleLabeled = (version: string) => {
+    const label = `${version} (llvm)`;
+    const body = Buffer.from(`\x09producers\x01\x0cprocessed-by\x01\x05clang${String.fromCharCode(label.length)}${label}`, "latin1");
+    return Buffer.from([0, 0x61, 0x73, 0x6d, 1, 0, 0, 0, 0, body.length, ...body]);
+  };
+  const labeled = moduleLabeled("21.1.4-wasi-sdk");
+
+  assert.deepEqual(withSdkLabel(moduleLabeled("21.1.4")), labeled);
+  assert.deepEqual(withSdkLabel(labeled), labeled);
 });
 
 test("grammars kept in this repository ship the same highlight queries", () => {

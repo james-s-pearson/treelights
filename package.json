@@ -28,6 +28,6 @@
     "typescript": "7.0.2"
   },
   "allowScripts": {
-    "tree-sitter-cli@0.25.10": true
+    "tree-sitter-cli@0.26.13": true
   }
 }
