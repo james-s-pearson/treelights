@@ -22,9 +22,10 @@ are TypeScript files that Node runs directly. You also need `git`,
 `curl` and `tar` (Windows and macOS include the last two), and a C
 compiler for `npm run test:yara` only.
 
-The same commands build on macOS, Windows and Linux. Linux needs glibc
-2.39 or later (for example Ubuntu 24.04 or Debian 13), because the
-`tree-sitter` program does.
+The same commands build on macOS (Apple silicon), Windows (x64) and
+Linux (x64), and give the same bytes on each. Linux needs glibc 2.39 or
+later (for example Ubuntu 24.04 or Debian 13), because the `tree-sitter`
+program does.
 
 ```sh
 npm ci                 # also checks the build tools' fingerprints
@@ -41,9 +42,8 @@ Compiling the grammars needs the `tree-sitter` program (installed by
 fingerprints, as described in SECURITY.md. The compiled grammars go in
 `build/`, which is not committed.
 
-Only macOS on Apple silicon has recorded build tools. On other platforms
-`npm ci` stops with "no fingerprint recorded" but leaves the packages in
-place. Continue with
+On any other platform, `npm ci` stops with "no fingerprint recorded" but
+leaves the packages in place. Continue with
 [Building on a new platform](SECURITY.md#building-on-a-new-platform).
 
 To try a build, copy `main.js`, `manifest.json` and `styles.css` into

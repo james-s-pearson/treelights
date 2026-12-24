@@ -4,11 +4,25 @@
       "darwin-arm64": {
         "version": "0.26.13",
         "sha256": "89375793233b2854ca3ead7bc7ccdf4c3e22497052c0bd2429fe9efdb8968912"
+      },
+      "win32-x64": {
+        "version": "0.26.13",
+        "sha256": "4da8e3e19080cd65906d55c7b5b5c68bc6bfbff7482bb5e069997abbf8805d4c"
+      },
+      "linux-x64": {
+        "version": "0.26.13",
+        "sha256": "ad369a4df2bb1ebf5cd37045d34bdc9160b9351f92520399106d8e689cac00af"
       }
     },
     "wasi-sdk": {
       "darwin-arm64": {
         "sha256": "89448027a25e1d8584c3eb9c3e601faa09a56bfa31f93f3f8d579c7a9153df02"
+      },
+      "win32-x64": {
+        "sha256": "86e7f670447c72b99b9719fab39af616e1c0b12cfd985a48e8a159d7455349ea"
+      },
+      "linux-x64": {
+        "sha256": "7710a1012622ecd2cdb6152af93c358281b2291102c6b04082e1590e11f86207"
       }
     }
   },

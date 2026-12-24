@@ -150,8 +150,7 @@ shasum -a 256 -c SHA256SUMS
 ```
 
 For version 1.0 the release files are built on the maintainer's Mac and
-uploaded by hand. A GitHub Actions build that reproduces them is
-planned once the Linux build tools have been reviewed and fingerprinted.
+uploaded by hand. A GitHub Actions build that reproduces them is planned.
 
 ## Building on a new platform
 
