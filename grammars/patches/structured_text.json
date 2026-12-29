@@ -1,0 +1,385 @@
+{
+  "_note": "Treelights patch for tree-sitter-structured-text (applied to src/grammar.json; the parser is regenerated from JSON, so the grammar's JavaScript never runs). Accepts the pieces of code people paste into notes, and common CODESYS and TwinCAT syntax the grammar lacks.",
+  "addRules": {
+    "namespace_declaration": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          { "keyword": "namespace" },
+          {
+            "type": "FIELD",
+            "name": "name",
+            "content": { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "identifier" }, { "type": "SYMBOL", "name": "qualified_type_name" }] }
+          },
+          { "type": "REPEAT", "content": { "type": "SYMBOL", "name": "_top_level_declaration" } },
+          { "type": "CHOICE", "members": [{ "keyword": "end_namespace" }, { "type": "BLANK" }] }
+        ]
+      }
+    },
+    "using_directive": {
+      "type": "SEQ",
+      "members": [
+        { "keyword": "using" },
+        {
+          "type": "FIELD",
+          "name": "name",
+          "content": { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "identifier" }, { "type": "SYMBOL", "name": "qualified_type_name" }] }
+        },
+        { "type": "STRING", "value": ";" }
+      ]
+    },
+    "enum_literal": {
+      "type": "SEQ",
+      "members": [
+        { "type": "FIELD", "name": "type", "content": { "type": "SYMBOL", "name": "identifier" } },
+        { "type": "IMMEDIATE_TOKEN", "content": { "type": "STRING", "value": "#" } },
+        { "type": "FIELD", "name": "value", "content": { "type": "SYMBOL", "name": "identifier" } }
+      ]
+    }
+  },
+  "replaceRules": {
+    "source": {
+      "type": "REPEAT",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          { "type": "SYMBOL", "name": "_top_level_declaration" },
+          { "type": "SYMBOL", "name": "var_input" },
+          { "type": "SYMBOL", "name": "var_output" },
+          { "type": "SYMBOL", "name": "var_in_out" },
+          { "type": "SYMBOL", "name": "var" },
+          { "type": "SYMBOL", "name": "var_temp" },
+          { "type": "SYMBOL", "name": "var_static" },
+          { "type": "SYMBOL", "name": "var_external" },
+          { "type": "SYMBOL", "name": "var_inst" },
+          { "type": "SYMBOL", "name": "variable_declaration" },
+          { "type": "SEQ", "members": [{ "type": "SYMBOL", "name": "_simple_statement" }, { "type": "STRING", "value": ";" }] },
+          { "type": "SYMBOL", "name": "_terminated_compound_statement" },
+          { "type": "SYMBOL", "name": "noop" }
+        ]
+      }
+    },
+    "comment": {
+      "type": "TOKEN",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          { "type": "PATTERN", "value": "\\/\\/.*" },
+          { "type": "PATTERN", "value": "\\(\\*([^*]|\\*+[^*)])*\\*+\\)" },
+          { "type": "PATTERN", "value": "\\/\\*([^*]|\\*+[^*/])*\\*+\\/" }
+        ]
+      }
+    },
+    "time_literal": {
+      "type": "TOKEN",
+      "content": { "type": "PATTERN", "value": "[lL]?[tT]([iI][mM][eE])?#-?([0-9][0-9_]*(\\.[0-9]+)?([dDhHsS]|[mM][sS]?|[uUnN][sS])_?)+" }
+    },
+    "time_of_day_literal": {
+      "type": "TOKEN",
+      "content": { "type": "PATTERN", "value": "[lL]?([tT][oO][dD]|[tT][iI][mM][eE]_[oO][fF]_[dD][aA][yY])#[0-9]+:[0-9]+(:[0-9]+(\\.[0-9]+)?)?" }
+    },
+    "date_and_time_literal": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[lL]?([dD][tT]|[dD][aA][tT][eE]_[aA][nN][dD]_[tT][iI][mM][eE])#[0-9]+-[0-9]+-[0-9]+-[0-9]+:[0-9]+(:[0-9]+(\\.[0-9]+)?)?"
+      }
+    }
+  },
+  "replaceParts": [
+    {
+      "rule": "function_declaration",
+      "find": { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+      "with": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [{ "type": "FIELD", "name": "access", "content": { "type": "SYMBOL", "name": "access_specifier" } }, { "type": "BLANK" }]
+          },
+          { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } }
+        ]
+      }
+    },
+    {
+      "rule": "interface_declaration",
+      "find": { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+      "with": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [{ "type": "FIELD", "name": "access", "content": { "type": "SYMBOL", "name": "access_specifier" } }, { "type": "BLANK" }]
+          },
+          { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } }
+        ]
+      }
+    },
+    {
+      "rule": "type_declaration",
+      "find": { "type": "SYMBOL", "name": "type_definition" },
+      "with": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "CHOICE",
+            "members": [{ "type": "FIELD", "name": "access", "content": { "type": "SYMBOL", "name": "access_specifier" } }, { "type": "BLANK" }]
+          },
+          { "type": "SYMBOL", "name": "type_definition" }
+        ]
+      }
+    },
+    {
+      "rule": "access_specifier",
+      "find": { "keyword": "abstract" },
+      "with": { "type": "CHOICE", "members": [{ "keyword": "abstract" }, { "keyword": "override" }] }
+    },
+    {
+      "rule": "var_static",
+      "find": { "keyword": "var_static" },
+      "with": {
+        "type": "ALIAS",
+        "content": {
+          "type": "TOKEN",
+          "content": { "type": "PREC", "value": 1, "content": { "type": "PATTERN", "value": "[vV][aA][rR]_[sS][tT][aA][tT]([iI][cC])?" } }
+        },
+        "named": false,
+        "value": "var_static"
+      }
+    },
+    {
+      "rule": "enum_definition",
+      "find": { "type": "STRING", "value": ")" },
+      "with": {
+        "type": "SEQ",
+        "members": [
+          { "type": "STRING", "value": ")" },
+          {
+            "type": "CHOICE",
+            "members": [{ "type": "FIELD", "name": "base", "content": { "type": "SYMBOL", "name": "identifier" } }, { "type": "BLANK" }]
+          }
+        ]
+      }
+    },
+    {
+      "rule": "sized_type",
+      "find": { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+      "with": {
+        "type": "FIELD",
+        "name": "name",
+        "content": { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "identifier" }, { "type": "SYMBOL", "name": "qualified_type_name" }] }
+      }
+    },
+    {
+      "rule": "array_type",
+      "count": 2,
+      "find": { "type": "SYMBOL", "name": "array_range" },
+      "with": { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "array_range" }, { "type": "STRING", "value": "*" }] }
+    },
+    {
+      "rule": "function_block_declaration",
+      "find": { "keyword": "end_function_block" },
+      "with": { "type": "CHOICE", "members": [{ "keyword": "end_function_block" }, { "type": "BLANK" }] }
+    },
+    {
+      "rule": "function_declaration",
+      "find": { "keyword": "end_function" },
+      "with": { "type": "CHOICE", "members": [{ "keyword": "end_function" }, { "type": "BLANK" }] }
+    },
+    {
+      "rule": "program_declaration",
+      "find": { "keyword": "end_program" },
+      "with": { "type": "CHOICE", "members": [{ "keyword": "end_program" }, { "type": "BLANK" }] }
+    },
+    {
+      "rule": "interface_declaration",
+      "find": { "keyword": "end_interface" },
+      "with": { "type": "CHOICE", "members": [{ "keyword": "end_interface" }, { "type": "BLANK" }] }
+    },
+    {
+      "rule": "property_declaration",
+      "find": { "keyword": "end_property" },
+      "with": { "type": "CHOICE", "members": [{ "keyword": "end_property" }, { "type": "BLANK" }] }
+    },
+    {
+      "rule": "action_declaration",
+      "find": { "keyword": "end_action" },
+      "with": { "type": "CHOICE", "members": [{ "keyword": "end_action" }, { "type": "BLANK" }] }
+    },
+    {
+      "rule": "variable_declaration",
+      "find": { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+      "with": {
+        "type": "SEQ",
+        "members": [
+          { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [{ "type": "STRING", "value": "," }, { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } }]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rule": "struct_field",
+      "find": { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+      "with": {
+        "type": "SEQ",
+        "members": [
+          { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SEQ",
+              "members": [{ "type": "STRING", "value": "," }, { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } }]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "rule": "type_definition",
+      "find": { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+      "with": {
+        "type": "SEQ",
+        "members": [
+          { "type": "FIELD", "name": "name", "content": { "type": "SYMBOL", "name": "identifier" } },
+          { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "extends_clause" }, { "type": "BLANK" }] }
+        ]
+      }
+    },
+    {
+      "rule": "extends_clause",
+      "count": 2,
+      "find": { "type": "SYMBOL", "name": "identifier" },
+      "with": { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "identifier" }, { "type": "SYMBOL", "name": "qualified_type_name" }] }
+    },
+    {
+      "rule": "implements_clause",
+      "count": 2,
+      "find": { "type": "SYMBOL", "name": "identifier" },
+      "with": { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "identifier" }, { "type": "SYMBOL", "name": "qualified_type_name" }] }
+    },
+    {
+      "rule": "assignment",
+      "find": { "type": "STRING", "value": ":=" },
+      "with": { "type": "CHOICE", "members": [{ "type": "STRING", "value": ":=" }, { "keyword": "s=" }, { "keyword": "r=" }] }
+    },
+    {
+      "rule": "param_assignment",
+      "find": { "type": "FIELD", "name": "target", "content": { "type": "SYMBOL", "name": "_variable" } },
+      "with": {
+        "type": "CHOICE",
+        "members": [{ "type": "FIELD", "name": "target", "content": { "type": "SYMBOL", "name": "_variable" } }, { "type": "BLANK" }]
+      }
+    },
+    {
+      "rule": "qualified_identifier",
+      "find": { "type": "SYMBOL", "name": "deref_expression" },
+      "with": { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "deref_expression" }, { "type": "SYMBOL", "name": "function_call" }] }
+    },
+    {
+      "rule": "deref_expression",
+      "find": { "type": "SYMBOL", "name": "deref_expression" },
+      "with": { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "deref_expression" }, { "type": "SYMBOL", "name": "function_call" }] }
+    },
+    {
+      "rule": "typed_literal",
+      "find": { "type": "SYMBOL", "name": "float_literal" },
+      "with": {
+        "type": "CHOICE",
+        "members": [
+          { "type": "SYMBOL", "name": "float_literal" },
+          {
+            "type": "SEQ",
+            "members": [
+              { "type": "STRING", "value": "-" },
+              { "type": "CHOICE", "members": [{ "type": "SYMBOL", "name": "float_literal" }, { "type": "SYMBOL", "name": "integer_literal" }] }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rule": "sized_type",
+      "find": { "type": "SYMBOL", "name": "array_range" },
+      "with": {
+        "type": "CHOICE",
+        "members": [
+          { "type": "SYMBOL", "name": "array_range" },
+          {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "CHOICE",
+                "members": [{ "type": "SYMBOL", "name": "structure_element_initializer" }, { "type": "SYMBOL", "name": "deref_expression" }]
+              },
+              {
+                "type": "REPEAT",
+                "content": {
+                  "type": "SEQ",
+                  "members": [
+                    { "type": "STRING", "value": "," },
+                    {
+                      "type": "CHOICE",
+                      "members": [{ "type": "SYMBOL", "name": "structure_element_initializer" }, { "type": "SYMBOL", "name": "_expression" }]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "addAlternatives": {
+    "_top_level_declaration": [{ "type": "SYMBOL", "name": "namespace_declaration" }, { "type": "SYMBOL", "name": "using_directive" }],
+    "_expression": [{ "type": "SYMBOL", "name": "enum_literal" }],
+    "_case_label_value": [{ "type": "SYMBOL", "name": "enum_literal" }],
+    "param_assignment": [{ "type": "SEQ", "members": [{ "type": "SYMBOL", "name": "identifier" }, { "type": "STRING", "value": ":=" }] }],
+    "boolean_operator": [
+      {
+        "type": "PREC_LEFT",
+        "value": 2,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            { "type": "FIELD", "name": "left", "content": { "type": "SYMBOL", "name": "_expression" } },
+            {
+              "type": "FIELD",
+              "name": "operator",
+              "content": { "type": "CHOICE", "members": [{ "type": "STRING", "value": "&" }, { "keyword": "and_then" }] }
+            },
+            { "type": "FIELD", "name": "right", "content": { "type": "SYMBOL", "name": "_expression" } }
+          ]
+        }
+      },
+      {
+        "type": "PREC_LEFT",
+        "value": 0,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            { "type": "FIELD", "name": "left", "content": { "type": "SYMBOL", "name": "_expression" } },
+            { "type": "FIELD", "name": "operator", "content": { "keyword": "or_else" } },
+            { "type": "FIELD", "name": "right", "content": { "type": "SYMBOL", "name": "_expression" } }
+          ]
+        }
+      }
+    ],
+    "type_name": [
+      {
+        "type": "SEQ",
+        "members": [{ "keyword": "ref_to" }, { "type": "FIELD", "name": "type", "content": { "type": "SYMBOL", "name": "type_name" } }]
+      }
+    ]
+  },
+  "precRight": ["function_block_declaration", "function_declaration", "program_declaration", "interface_declaration", "property_declaration", "action_declaration"],
+  "addConflicts": [["enum_definition"], ["_top_level_declaration", "variable_declaration"]]
+}

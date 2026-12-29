@@ -25,11 +25,11 @@ Read how it was designed, tested and released in the
 
 **Highlighting**
 
-- Tree-sitter grammars for 32 languages: Bash, C, C#, C++, CSS, diff,
+- Tree-sitter grammars for 33 languages: Bash, C, C#, C++, CSS, diff,
   Dockerfile, git config, .gitattributes, .gitignore, HCL, HTML, INI,
   Java, JavaScript, JSON, JSON5, KQL (Kusto), Lua, Markdown,
-  PowerShell, Python, Rego, SQL, Terraform, TOML, TSX, TypeScript, Vim
-  script, XML, YAML and YARA.
+  PowerShell, Python, Rego, SQL, Structured Text (IEC 61131-3),
+  Terraform, TOML, TSX, TypeScript, Vim script, XML, YAML and YARA.
 - Code inside code is highlighted too, for example Vim commands inside
   Lua, regular expressions, doc comments, and tags such as `TODO:` and
   `FIXME:` in comments.
@@ -146,13 +146,14 @@ Treelights is MIT licensed (see [LICENSE](LICENSE)). It includes:
 - **Tree-sitter grammars** (pinned versions, listed with their sources
   in `grammars/sources.json`): MIT, except the HCL and Terraform, INI
   and Tree-sitter query grammars (Apache License 2.0) and printf (ISC).
-  Two are changed at build time; see [SECURITY.md](SECURITY.md).
+  Three are changed at build time; see [SECURITY.md](SECURITY.md).
 - **The YARA grammar**, written for Treelights (MIT):
   `grammars/tree-sitter-yara/`.
 - **Highlight queries** from
   [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter)
   (Apache License 2.0), with Treelights' own additions in
-  `queries-extra/`.
+  `queries-extra/`. The Structured Text and YARA queries are
+  Treelights' own (MIT).
 - **LazyVim and snacks.nvim rule extras** by Folke Lemaitre (Apache
   License 2.0).
 - **Helix themes** from the [Helix editor](https://github.com/helix-editor/helix)
