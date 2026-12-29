@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- New: C# highlighting (`csharp`, `cs` and `c#`), contributed by
+  NathanRWoodward.
+- Treelights can now be built on Windows and Linux as well as macOS, also
+  contributed by NathanRWoodward.
+- `npm run build` works on a fresh copy: it compiles any missing grammars
+  itself.
+- Building gives the same `main.js` with different versions of Node.
+- Release files are built on GitHub, with signed proof of the commit and
+  workflow they came from.
+
 ## 1.1.0 (December 19, 2026)
 
 - New: security badges in normal text. IP, MAC and email addresses, CVE,

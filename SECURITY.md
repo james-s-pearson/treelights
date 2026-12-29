@@ -59,7 +59,9 @@ file-system or `eval` code.
 
 Only people who build Treelights from source run these:
 
-- npm packages, pinned in `package-lock.json` with integrity hashes
+- npm packages, pinned in `package-lock.json` with integrity hashes. One
+  of them, fflate, compresses the grammars, and Node's own zlib then
+  checks that each one unpacks to the exact original.
 - the `tree-sitter` program, which compiles grammars
 - the WASI SDK, the compiler toolchain `tree-sitter` uses
 - the grammar sources, fetched with git at pinned commits
@@ -87,7 +89,9 @@ JavaScript.
 4. **Reproducible builds.** Building the same source with the same
    toolchain gives the same bytes. Before the fingerprints were first
    recorded (November 2026), every grammar was rebuilt from its pinned
-   source and compared byte for byte.
+   source and compared byte for byte. `main.js` is also meant to be the
+   same on every system: the grammars are compressed with a pinned
+   package, because the output of Node's own zlib depends on its version.
 5. **Source archive.** The maintainer keeps a copy of every grammar
    source at its pinned commit, with SHA-256 fingerprints. Builds can use
    it instead of the network (set `TREELIGHTS_SOURCE_ARCHIVE` to its
@@ -140,17 +144,21 @@ JavaScript.
 
 ## Releases
 
-Each release is made by `tools/release.mjs`, which checks the build
-tools' fingerprints, builds (checking every grammar), runs all tests and
-writes `SHA256SUMS` for the release files. The fingerprints are
-published with the release, so you can check a download:
+Each release is built on GitHub by `.github/workflows/release.yml`, using
+`tools/release.mjs`: it checks the build tools' fingerprints, builds
+(checking every grammar) and runs all tests. The files are signed with
+GitHub artifact attestations, which record the commit and workflow that
+made them. To check a download with the GitHub CLI:
 
 ```sh
-shasum -a 256 -c SHA256SUMS
+gh attestation verify main.js --repo james-s-pearson/treelights
 ```
 
-For version 1.0 the release files are built on the maintainer's Mac and
-uploaded by hand. A GitHub Actions build that reproduces them is planned.
+The job that builds cannot write to the repository, and the job that makes
+the release runs none of the project's code. Every action is pinned to a
+commit hash. The release starts as a draft, which the maintainer reviews
+and publishes. Releases up to 1.1.0 were built on the maintainer's Mac and
+came with a `SHA256SUMS` file instead.
 
 ## Building on a new platform
 

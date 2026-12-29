@@ -23,6 +23,7 @@
     "@codemirror/view": "6.43.13",
     "@types/node": "26.6.6",
     "esbuild": "0.28.2",
+    "fflate": "0.8.4",
     "obsidian": "1.14.4",
     "tree-sitter-cli": "0.26.13",
     "typescript": "7.0.2"

@@ -3,6 +3,10 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 
 const prod = process.argv[2] === "production";
+// Compile any grammar that is missing, so this one command builds a fresh copy
+const { grammars } = JSON.parse(fs.readFileSync("grammars/sources.json", "utf8"));
+const missing = Object.keys(grammars).filter((lang) => !fs.existsSync(`build/wasm/${lang}.wasm`));
+if (missing.length) execFileSync("node", ["grammars/build.mjs", ...missing], { stdio: "inherit" });
 execFileSync("node", ["tools/gen-registry.mjs"], { stdio: "inherit" });
 execFileSync("node", ["tools/gen-styles.mjs"], { stdio: "inherit" });
 execFileSync("node", ["tools/gen-helix.ts"], { stdio: "inherit" });

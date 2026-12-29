@@ -29,15 +29,14 @@ program does.
 
 ```sh
 npm ci                 # also checks the build tools' fingerprints
-npm run build:grammars # compiles every grammar from its pinned source
-npm run build          # main.js and styles.css
+npm run build          # compiles any missing grammars, then main.js and styles.css
 npm test               # every test, including the supply-chain checks
 npm run typecheck      # TypeScript type check (the tests do not check types)
 npm run test:yara      # the YARA grammar's own tests
 ```
 
 Compiling the grammars needs the `tree-sitter` program (installed by
-`npm ci`) and the WASI SDK (downloaded by the first grammar build; about
+`npm ci`) and the WASI SDK (downloaded by the first build; about
 1.3 GB on disk on Windows). Both are checked against recorded
 fingerprints, as described in SECURITY.md. The compiled grammars go in
 `build/`, which is not committed.

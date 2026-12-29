@@ -76,6 +76,13 @@ test("the Windows compiler label becomes the one macOS and Linux write", () => {
   assert.deepEqual(withSdkLabel(labeled), labeled);
 });
 
+test("the release workflow uses only actions pinned to a full commit hash", () => {
+  const workflow = fs.readFileSync(path.join(root, ".github/workflows/release.yml"), "utf8");
+  const uses = [...workflow.matchAll(/uses:\s*(\S+)/g)].map((m) => m[1]);
+  assert.ok(uses.length > 0);
+  for (const action of uses) assert.match(action, /@[0-9a-f]{40}$/, action);
+});
+
 test("grammars kept in this repository ship the same highlight queries", () => {
   const { grammars } = JSON.parse(fs.readFileSync(path.join(root, "grammars/sources.json"), "utf8"));
   for (const [lang, g] of Object.entries<{ path?: string }>(grammars)) {

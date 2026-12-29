@@ -7,7 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { queryFiles } from "./queries.mjs";
 import zlib from "node:zlib";
-import { checkGrammars, stopOn } from "./supply-chain.mjs";
+import { zlibSync } from "fflate";
+import { checkGrammars, sha256, stopOn } from "./supply-chain.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const wasmDir = path.join(root, "build/wasm");
@@ -32,12 +33,20 @@ const imp = (file) => {
   return id;
 };
 // Grammars are stored compressed (zlib "deflate") and unpacked at first
-// use; this cuts the plugin from about 9 MB to under 2 MB.
+// use. fflate does the compressing, because the output of Node's own zlib
+// depends on the Node version and main.js must be the same everywhere.
+// Node's zlib then unpacks each one, and the build stops unless its
+// fingerprint is the one taken before fflate had it, so fflate cannot
+// change a grammar.
 const zDir = path.join(root, "build/wasmz");
 fs.mkdirSync(zDir, { recursive: true });
 const compress = (src, name) => {
   const out = path.join(zDir, `${name}.wasm.z`);
-  fs.writeFileSync(out, zlib.deflateSync(fs.readFileSync(src), { level: 9 }));
+  const original = fs.readFileSync(src);
+  const fingerprint = sha256(original);
+  const packed = zlibSync(original, { level: 9, mem: 8 });
+  if (sha256(zlib.inflateSync(packed)) !== fingerprint) stopOn([`${name}: does not unpack to the original`], "compression");
+  fs.writeFileSync(out, packed);
   return out;
 };
 const runtimeZ = compress(path.join(root, "node_modules/web-tree-sitter/web-tree-sitter.wasm"), "web-tree-sitter");
