@@ -6,181 +6,185 @@ import a2 from "../../queries/bash/injections.scm";
 import a3 from "../../build/wasmz/c.wasm.z";
 import a4 from "../../queries/c/highlights.scm";
 import a5 from "../../queries/c/injections.scm";
-import a6 from "../../build/wasmz/comment.wasm.z";
-import a7 from "../../queries/comment/highlights.scm";
-import a8 from "../../build/wasmz/cpp.wasm.z";
-import a9 from "../../queries/c/highlights.scm";
-import a10 from "../../queries/cpp/highlights.scm";
-import a11 from "../../queries/c/injections.scm";
-import a12 from "../../queries/cpp/injections.scm";
-import a13 from "../../build/wasmz/css.wasm.z";
-import a14 from "../../queries/css/highlights.scm";
-import a15 from "../../queries/css/injections.scm";
-import a16 from "../../build/wasmz/diff.wasm.z";
-import a17 from "../../queries/diff/highlights.scm";
-import a18 from "../../queries/diff/injections.scm";
-import a19 from "../../build/wasmz/dockerfile.wasm.z";
-import a20 from "../../queries/dockerfile/highlights.scm";
-import a21 from "../../queries/dockerfile/injections.scm";
-import a22 from "../../build/wasmz/dtd.wasm.z";
-import a23 from "../../queries/dtd/highlights.scm";
-import a24 from "../../queries/dtd/injections.scm";
-import a25 from "../../build/wasmz/git_config.wasm.z";
-import a26 from "../../queries/git_config/highlights.scm";
-import a27 from "../../queries/git_config/injections.scm";
-import a28 from "../../build/wasmz/gitattributes.wasm.z";
-import a29 from "../../queries/gitattributes/highlights.scm";
-import a30 from "../../queries/gitattributes/injections.scm";
-import a31 from "../../build/wasmz/gitignore.wasm.z";
-import a32 from "../../queries/gitignore/highlights.scm";
-import a33 from "../../queries/gitignore/injections.scm";
-import a34 from "../../build/wasmz/hcl.wasm.z";
-import a35 from "../../queries/hcl/highlights.scm";
-import a36 from "../../queries/hcl/injections.scm";
-import a37 from "../../build/wasmz/html.wasm.z";
-import a38 from "../../queries/html_tags/highlights.scm";
-import a39 from "../../queries/html/highlights.scm";
-import a40 from "../../queries/html_tags/injections.scm";
-import a41 from "../../queries/html/injections.scm";
-import a42 from "../../build/wasmz/ini.wasm.z";
-import a43 from "../../queries/ini/highlights.scm";
-import a44 from "../../queries/ini/injections.scm";
-import a45 from "../../build/wasmz/java.wasm.z";
-import a46 from "../../queries/java/highlights.scm";
-import a47 from "../../queries/java/injections.scm";
-import a48 from "../../build/wasmz/javascript.wasm.z";
-import a49 from "../../queries/ecma/highlights.scm";
-import a50 from "../../queries/jsx/highlights.scm";
-import a51 from "../../queries/javascript/highlights.scm";
-import a52 from "../../queries/ecma/injections.scm";
-import a53 from "../../queries/jsx/injections.scm";
-import a54 from "../../queries/javascript/injections.scm";
-import a55 from "../../build/wasmz/json.wasm.z";
-import a56 from "../../queries/json/highlights.scm";
-import a57 from "../../queries/json/injections.scm";
-import a58 from "../../build/wasmz/json5.wasm.z";
-import a59 from "../../queries/json5/highlights.scm";
-import a60 from "../../queries/json5/injections.scm";
-import a61 from "../../build/wasmz/kusto.wasm.z";
-import a62 from "../../queries/kusto/highlights.scm";
-import a63 from "../../queries-extra/kusto/highlights.scm";
-import a64 from "../../queries/kusto/injections.scm";
-import a65 from "../../build/wasmz/lua.wasm.z";
-import a66 from "../../queries/lua/highlights.scm";
-import a67 from "../../queries/lua/injections.scm";
-import a68 from "../../build/wasmz/luadoc.wasm.z";
-import a69 from "../../queries/luadoc/highlights.scm";
-import a70 from "../../build/wasmz/luap.wasm.z";
-import a71 from "../../queries/luap/highlights.scm";
-import a72 from "../../build/wasmz/markdown.wasm.z";
-import a73 from "../../queries/markdown/highlights.scm";
-import a74 from "../../queries/markdown/injections.scm";
-import a75 from "../../build/wasmz/markdown_inline.wasm.z";
-import a76 from "../../queries/markdown_inline/highlights.scm";
-import a77 from "../../queries/markdown_inline/injections.scm";
-import a78 from "../../build/wasmz/powershell.wasm.z";
-import a79 from "../../queries/powershell/highlights.scm";
-import a80 from "../../queries/powershell/injections.scm";
-import a81 from "../../build/wasmz/printf.wasm.z";
-import a82 from "../../queries/printf/highlights.scm";
-import a83 from "../../build/wasmz/python.wasm.z";
-import a84 from "../../queries/python/highlights.scm";
-import a85 from "../../queries/python/injections.scm";
-import a86 from "../../build/wasmz/query.wasm.z";
-import a87 from "../../queries/query/highlights.scm";
-import a88 from "../../queries/query/injections.scm";
-import a89 from "../../build/wasmz/regex.wasm.z";
-import a90 from "../../queries/regex/highlights.scm";
-import a91 from "../../build/wasmz/rego.wasm.z";
-import a92 from "../../queries/rego/highlights.scm";
-import a93 from "../../queries-extra/rego/highlights.scm";
-import a94 from "../../queries/rego/injections.scm";
-import a95 from "../../build/wasmz/sql.wasm.z";
-import a96 from "../../queries/sql/highlights.scm";
-import a97 from "../../queries/sql/injections.scm";
-import a98 from "../../build/wasmz/terraform.wasm.z";
-import a99 from "../../queries/hcl/highlights.scm";
-import a100 from "../../queries/terraform/highlights.scm";
-import a101 from "../../queries/hcl/injections.scm";
-import a102 from "../../queries/terraform/injections.scm";
-import a103 from "../../build/wasmz/toml.wasm.z";
-import a104 from "../../queries/toml/highlights.scm";
-import a105 from "../../queries/toml/injections.scm";
-import a106 from "../../build/wasmz/tsx.wasm.z";
-import a107 from "../../queries/ecma/highlights.scm";
-import a108 from "../../queries/typescript/highlights.scm";
-import a109 from "../../queries/jsx/highlights.scm";
-import a110 from "../../queries/tsx/highlights.scm";
-import a111 from "../../queries/ecma/injections.scm";
-import a112 from "../../queries/typescript/injections.scm";
-import a113 from "../../queries/jsx/injections.scm";
-import a114 from "../../queries/tsx/injections.scm";
-import a115 from "../../build/wasmz/typescript.wasm.z";
-import a116 from "../../queries/ecma/highlights.scm";
-import a117 from "../../queries/typescript/highlights.scm";
-import a118 from "../../queries/ecma/injections.scm";
-import a119 from "../../queries/typescript/injections.scm";
-import a120 from "../../build/wasmz/vim.wasm.z";
-import a121 from "../../queries/vim/highlights.scm";
-import a122 from "../../queries/vim/injections.scm";
-import a123 from "../../build/wasmz/xml.wasm.z";
-import a124 from "../../queries/xml/highlights.scm";
-import a125 from "../../queries/xml/injections.scm";
-import a126 from "../../build/wasmz/yaml.wasm.z";
-import a127 from "../../queries/yaml/highlights.scm";
-import a128 from "../../queries/yaml/injections.scm";
-import a129 from "../../build/wasmz/yara.wasm.z";
-import a130 from "../../queries/yara/highlights.scm";
-import a131 from "../../queries/yara/injections.scm";
-import a132 from "../../query-packs/lazyvim/lua/highlights.lazyvim.scm";
-import a133 from "../../query-packs/lazyvim/markdown/injections.lazyvim.scm";
-import a134 from "../../build/wasmz/web-tree-sitter.wasm.z";
+import a6 from "../../build/wasmz/c_sharp.wasm.z";
+import a7 from "../../queries/c_sharp/highlights.scm";
+import a8 from "../../queries/c_sharp/injections.scm";
+import a9 from "../../build/wasmz/comment.wasm.z";
+import a10 from "../../queries/comment/highlights.scm";
+import a11 from "../../build/wasmz/cpp.wasm.z";
+import a12 from "../../queries/c/highlights.scm";
+import a13 from "../../queries/cpp/highlights.scm";
+import a14 from "../../queries/c/injections.scm";
+import a15 from "../../queries/cpp/injections.scm";
+import a16 from "../../build/wasmz/css.wasm.z";
+import a17 from "../../queries/css/highlights.scm";
+import a18 from "../../queries/css/injections.scm";
+import a19 from "../../build/wasmz/diff.wasm.z";
+import a20 from "../../queries/diff/highlights.scm";
+import a21 from "../../queries/diff/injections.scm";
+import a22 from "../../build/wasmz/dockerfile.wasm.z";
+import a23 from "../../queries/dockerfile/highlights.scm";
+import a24 from "../../queries/dockerfile/injections.scm";
+import a25 from "../../build/wasmz/dtd.wasm.z";
+import a26 from "../../queries/dtd/highlights.scm";
+import a27 from "../../queries/dtd/injections.scm";
+import a28 from "../../build/wasmz/git_config.wasm.z";
+import a29 from "../../queries/git_config/highlights.scm";
+import a30 from "../../queries/git_config/injections.scm";
+import a31 from "../../build/wasmz/gitattributes.wasm.z";
+import a32 from "../../queries/gitattributes/highlights.scm";
+import a33 from "../../queries/gitattributes/injections.scm";
+import a34 from "../../build/wasmz/gitignore.wasm.z";
+import a35 from "../../queries/gitignore/highlights.scm";
+import a36 from "../../queries/gitignore/injections.scm";
+import a37 from "../../build/wasmz/hcl.wasm.z";
+import a38 from "../../queries/hcl/highlights.scm";
+import a39 from "../../queries/hcl/injections.scm";
+import a40 from "../../build/wasmz/html.wasm.z";
+import a41 from "../../queries/html_tags/highlights.scm";
+import a42 from "../../queries/html/highlights.scm";
+import a43 from "../../queries/html_tags/injections.scm";
+import a44 from "../../queries/html/injections.scm";
+import a45 from "../../build/wasmz/ini.wasm.z";
+import a46 from "../../queries/ini/highlights.scm";
+import a47 from "../../queries/ini/injections.scm";
+import a48 from "../../build/wasmz/java.wasm.z";
+import a49 from "../../queries/java/highlights.scm";
+import a50 from "../../queries/java/injections.scm";
+import a51 from "../../build/wasmz/javascript.wasm.z";
+import a52 from "../../queries/ecma/highlights.scm";
+import a53 from "../../queries/jsx/highlights.scm";
+import a54 from "../../queries/javascript/highlights.scm";
+import a55 from "../../queries/ecma/injections.scm";
+import a56 from "../../queries/jsx/injections.scm";
+import a57 from "../../queries/javascript/injections.scm";
+import a58 from "../../build/wasmz/json.wasm.z";
+import a59 from "../../queries/json/highlights.scm";
+import a60 from "../../queries/json/injections.scm";
+import a61 from "../../build/wasmz/json5.wasm.z";
+import a62 from "../../queries/json5/highlights.scm";
+import a63 from "../../queries/json5/injections.scm";
+import a64 from "../../build/wasmz/kusto.wasm.z";
+import a65 from "../../queries/kusto/highlights.scm";
+import a66 from "../../queries-extra/kusto/highlights.scm";
+import a67 from "../../queries/kusto/injections.scm";
+import a68 from "../../build/wasmz/lua.wasm.z";
+import a69 from "../../queries/lua/highlights.scm";
+import a70 from "../../queries/lua/injections.scm";
+import a71 from "../../build/wasmz/luadoc.wasm.z";
+import a72 from "../../queries/luadoc/highlights.scm";
+import a73 from "../../build/wasmz/luap.wasm.z";
+import a74 from "../../queries/luap/highlights.scm";
+import a75 from "../../build/wasmz/markdown.wasm.z";
+import a76 from "../../queries/markdown/highlights.scm";
+import a77 from "../../queries/markdown/injections.scm";
+import a78 from "../../build/wasmz/markdown_inline.wasm.z";
+import a79 from "../../queries/markdown_inline/highlights.scm";
+import a80 from "../../queries/markdown_inline/injections.scm";
+import a81 from "../../build/wasmz/powershell.wasm.z";
+import a82 from "../../queries/powershell/highlights.scm";
+import a83 from "../../queries/powershell/injections.scm";
+import a84 from "../../build/wasmz/printf.wasm.z";
+import a85 from "../../queries/printf/highlights.scm";
+import a86 from "../../build/wasmz/python.wasm.z";
+import a87 from "../../queries/python/highlights.scm";
+import a88 from "../../queries/python/injections.scm";
+import a89 from "../../build/wasmz/query.wasm.z";
+import a90 from "../../queries/query/highlights.scm";
+import a91 from "../../queries/query/injections.scm";
+import a92 from "../../build/wasmz/regex.wasm.z";
+import a93 from "../../queries/regex/highlights.scm";
+import a94 from "../../build/wasmz/rego.wasm.z";
+import a95 from "../../queries/rego/highlights.scm";
+import a96 from "../../queries-extra/rego/highlights.scm";
+import a97 from "../../queries/rego/injections.scm";
+import a98 from "../../build/wasmz/sql.wasm.z";
+import a99 from "../../queries/sql/highlights.scm";
+import a100 from "../../queries/sql/injections.scm";
+import a101 from "../../build/wasmz/terraform.wasm.z";
+import a102 from "../../queries/hcl/highlights.scm";
+import a103 from "../../queries/terraform/highlights.scm";
+import a104 from "../../queries/hcl/injections.scm";
+import a105 from "../../queries/terraform/injections.scm";
+import a106 from "../../build/wasmz/toml.wasm.z";
+import a107 from "../../queries/toml/highlights.scm";
+import a108 from "../../queries/toml/injections.scm";
+import a109 from "../../build/wasmz/tsx.wasm.z";
+import a110 from "../../queries/ecma/highlights.scm";
+import a111 from "../../queries/typescript/highlights.scm";
+import a112 from "../../queries/jsx/highlights.scm";
+import a113 from "../../queries/tsx/highlights.scm";
+import a114 from "../../queries/ecma/injections.scm";
+import a115 from "../../queries/typescript/injections.scm";
+import a116 from "../../queries/jsx/injections.scm";
+import a117 from "../../queries/tsx/injections.scm";
+import a118 from "../../build/wasmz/typescript.wasm.z";
+import a119 from "../../queries/ecma/highlights.scm";
+import a120 from "../../queries/typescript/highlights.scm";
+import a121 from "../../queries/ecma/injections.scm";
+import a122 from "../../queries/typescript/injections.scm";
+import a123 from "../../build/wasmz/vim.wasm.z";
+import a124 from "../../queries/vim/highlights.scm";
+import a125 from "../../queries/vim/injections.scm";
+import a126 from "../../build/wasmz/xml.wasm.z";
+import a127 from "../../queries/xml/highlights.scm";
+import a128 from "../../queries/xml/injections.scm";
+import a129 from "../../build/wasmz/yaml.wasm.z";
+import a130 from "../../queries/yaml/highlights.scm";
+import a131 from "../../queries/yaml/injections.scm";
+import a132 from "../../build/wasmz/yara.wasm.z";
+import a133 from "../../queries/yara/highlights.scm";
+import a134 from "../../queries/yara/injections.scm";
+import a135 from "../../query-packs/lazyvim/lua/highlights.lazyvim.scm";
+import a136 from "../../query-packs/lazyvim/markdown/injections.lazyvim.scm";
+import a137 from "../../build/wasmz/web-tree-sitter.wasm.z";
 
-export const runtimeWasm: Uint8Array = a134; // compressed
+export const runtimeWasm: Uint8Array = a137; // compressed
 export interface GrammarAsset { wasm: Uint8Array; highlights?: string; injections?: string } // wasm is compressed
 export const grammars: Record<string, GrammarAsset> = {
   "bash": { wasm: a0, highlights: [a1].join("\n"), injections: [a2].join("\n") },
   "c": { wasm: a3, highlights: [a4].join("\n"), injections: [a5].join("\n") },
-  "comment": { wasm: a6, highlights: [a7].join("\n"), injections: undefined },
-  "cpp": { wasm: a8, highlights: [a9, a10].join("\n"), injections: [a11, a12].join("\n") },
-  "css": { wasm: a13, highlights: [a14].join("\n"), injections: [a15].join("\n") },
-  "diff": { wasm: a16, highlights: [a17].join("\n"), injections: [a18].join("\n") },
-  "dockerfile": { wasm: a19, highlights: [a20].join("\n"), injections: [a21].join("\n") },
-  "dtd": { wasm: a22, highlights: [a23].join("\n"), injections: [a24].join("\n") },
-  "git_config": { wasm: a25, highlights: [a26].join("\n"), injections: [a27].join("\n") },
-  "gitattributes": { wasm: a28, highlights: [a29].join("\n"), injections: [a30].join("\n") },
-  "gitignore": { wasm: a31, highlights: [a32].join("\n"), injections: [a33].join("\n") },
-  "hcl": { wasm: a34, highlights: [a35].join("\n"), injections: [a36].join("\n") },
-  "html": { wasm: a37, highlights: [a38, a39].join("\n"), injections: [a40, a41].join("\n") },
-  "ini": { wasm: a42, highlights: [a43].join("\n"), injections: [a44].join("\n") },
-  "java": { wasm: a45, highlights: [a46].join("\n"), injections: [a47].join("\n") },
-  "javascript": { wasm: a48, highlights: [a49, a50, a51].join("\n"), injections: [a52, a53, a54].join("\n") },
-  "json": { wasm: a55, highlights: [a56].join("\n"), injections: [a57].join("\n") },
-  "json5": { wasm: a58, highlights: [a59].join("\n"), injections: [a60].join("\n") },
-  "kusto": { wasm: a61, highlights: [a62, a63].join("\n"), injections: [a64].join("\n") },
-  "lua": { wasm: a65, highlights: [a66].join("\n"), injections: [a67].join("\n") },
-  "luadoc": { wasm: a68, highlights: [a69].join("\n"), injections: undefined },
-  "luap": { wasm: a70, highlights: [a71].join("\n"), injections: undefined },
-  "markdown": { wasm: a72, highlights: [a73].join("\n"), injections: [a74].join("\n") },
-  "markdown_inline": { wasm: a75, highlights: [a76].join("\n"), injections: [a77].join("\n") },
-  "powershell": { wasm: a78, highlights: [a79].join("\n"), injections: [a80].join("\n") },
-  "printf": { wasm: a81, highlights: [a82].join("\n"), injections: undefined },
-  "python": { wasm: a83, highlights: [a84].join("\n"), injections: [a85].join("\n") },
-  "query": { wasm: a86, highlights: [a87].join("\n"), injections: [a88].join("\n") },
-  "regex": { wasm: a89, highlights: [a90].join("\n"), injections: undefined },
-  "rego": { wasm: a91, highlights: [a92, a93].join("\n"), injections: [a94].join("\n") },
-  "sql": { wasm: a95, highlights: [a96].join("\n"), injections: [a97].join("\n") },
-  "terraform": { wasm: a98, highlights: [a99, a100].join("\n"), injections: [a101, a102].join("\n") },
-  "toml": { wasm: a103, highlights: [a104].join("\n"), injections: [a105].join("\n") },
-  "tsx": { wasm: a106, highlights: [a107, a108, a109, a110].join("\n"), injections: [a111, a112, a113, a114].join("\n") },
-  "typescript": { wasm: a115, highlights: [a116, a117].join("\n"), injections: [a118, a119].join("\n") },
-  "vim": { wasm: a120, highlights: [a121].join("\n"), injections: [a122].join("\n") },
-  "xml": { wasm: a123, highlights: [a124].join("\n"), injections: [a125].join("\n") },
-  "yaml": { wasm: a126, highlights: [a127].join("\n"), injections: [a128].join("\n") },
-  "yara": { wasm: a129, highlights: [a130].join("\n"), injections: [a131].join("\n") },
+  "c_sharp": { wasm: a6, highlights: [a7].join("\n"), injections: [a8].join("\n") },
+  "comment": { wasm: a9, highlights: [a10].join("\n"), injections: undefined },
+  "cpp": { wasm: a11, highlights: [a12, a13].join("\n"), injections: [a14, a15].join("\n") },
+  "css": { wasm: a16, highlights: [a17].join("\n"), injections: [a18].join("\n") },
+  "diff": { wasm: a19, highlights: [a20].join("\n"), injections: [a21].join("\n") },
+  "dockerfile": { wasm: a22, highlights: [a23].join("\n"), injections: [a24].join("\n") },
+  "dtd": { wasm: a25, highlights: [a26].join("\n"), injections: [a27].join("\n") },
+  "git_config": { wasm: a28, highlights: [a29].join("\n"), injections: [a30].join("\n") },
+  "gitattributes": { wasm: a31, highlights: [a32].join("\n"), injections: [a33].join("\n") },
+  "gitignore": { wasm: a34, highlights: [a35].join("\n"), injections: [a36].join("\n") },
+  "hcl": { wasm: a37, highlights: [a38].join("\n"), injections: [a39].join("\n") },
+  "html": { wasm: a40, highlights: [a41, a42].join("\n"), injections: [a43, a44].join("\n") },
+  "ini": { wasm: a45, highlights: [a46].join("\n"), injections: [a47].join("\n") },
+  "java": { wasm: a48, highlights: [a49].join("\n"), injections: [a50].join("\n") },
+  "javascript": { wasm: a51, highlights: [a52, a53, a54].join("\n"), injections: [a55, a56, a57].join("\n") },
+  "json": { wasm: a58, highlights: [a59].join("\n"), injections: [a60].join("\n") },
+  "json5": { wasm: a61, highlights: [a62].join("\n"), injections: [a63].join("\n") },
+  "kusto": { wasm: a64, highlights: [a65, a66].join("\n"), injections: [a67].join("\n") },
+  "lua": { wasm: a68, highlights: [a69].join("\n"), injections: [a70].join("\n") },
+  "luadoc": { wasm: a71, highlights: [a72].join("\n"), injections: undefined },
+  "luap": { wasm: a73, highlights: [a74].join("\n"), injections: undefined },
+  "markdown": { wasm: a75, highlights: [a76].join("\n"), injections: [a77].join("\n") },
+  "markdown_inline": { wasm: a78, highlights: [a79].join("\n"), injections: [a80].join("\n") },
+  "powershell": { wasm: a81, highlights: [a82].join("\n"), injections: [a83].join("\n") },
+  "printf": { wasm: a84, highlights: [a85].join("\n"), injections: undefined },
+  "python": { wasm: a86, highlights: [a87].join("\n"), injections: [a88].join("\n") },
+  "query": { wasm: a89, highlights: [a90].join("\n"), injections: [a91].join("\n") },
+  "regex": { wasm: a92, highlights: [a93].join("\n"), injections: undefined },
+  "rego": { wasm: a94, highlights: [a95, a96].join("\n"), injections: [a97].join("\n") },
+  "sql": { wasm: a98, highlights: [a99].join("\n"), injections: [a100].join("\n") },
+  "terraform": { wasm: a101, highlights: [a102, a103].join("\n"), injections: [a104, a105].join("\n") },
+  "toml": { wasm: a106, highlights: [a107].join("\n"), injections: [a108].join("\n") },
+  "tsx": { wasm: a109, highlights: [a110, a111, a112, a113].join("\n"), injections: [a114, a115, a116, a117].join("\n") },
+  "typescript": { wasm: a118, highlights: [a119, a120].join("\n"), injections: [a121, a122].join("\n") },
+  "vim": { wasm: a123, highlights: [a124].join("\n"), injections: [a125].join("\n") },
+  "xml": { wasm: a126, highlights: [a127].join("\n"), injections: [a128].join("\n") },
+  "yaml": { wasm: a129, highlights: [a130].join("\n"), injections: [a131].join("\n") },
+  "yara": { wasm: a132, highlights: [a133].join("\n"), injections: [a134].join("\n") },
 };
 
 export const queryPacks: Array<{ pack: string; lang: string; kind: string; text: string }> = [
-  { pack: "lazyvim", lang: "lua", kind: "highlights", text: a132 },
-  { pack: "lazyvim", lang: "markdown", kind: "injections", text: a133 },
+  { pack: "lazyvim", lang: "lua", kind: "highlights", text: a135 },
+  { pack: "lazyvim", lang: "markdown", kind: "injections", text: a136 },
 ];

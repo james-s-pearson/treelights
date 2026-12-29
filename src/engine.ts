@@ -259,6 +259,7 @@ export const LANGUAGE_ALIASES: Record<string, string> = {
   kql: "kusto", yar: "yara",
   md: "markdown", vimscript: "vim", viml: "vim",
   h: "c", "c++": "cpp", cc: "cpp", cxx: "cpp", hpp: "cpp",
+  cs: "c_sharp", csharp: "c_sharp", "c#": "c_sharp",
   yml: "yaml", jsonc: "json", htm: "html", svg: "xml",
   ps1: "powershell", pwsh: "powershell", ps: "powershell",
   docker: "dockerfile", tf: "terraform", tfvars: "terraform",
