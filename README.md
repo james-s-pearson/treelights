@@ -12,8 +12,11 @@ your notes: indicators, leaked secrets and hidden characters.
 
 I designed and directed Treelights and tested every version. The code,
 the tests and this README were generated with Claude (Anthropic's AI)
-through many rounds of my feedback. See [SECURITY.md](SECURITY.md) for
-how the build is checked.
+through many rounds of my feedback. C# highlighting and the Windows and
+Linux builds were contributed by
+[NathanRWoodward](https://github.com/NathanRWoodward), the C# work with
+AI assistance. See [SECURITY.md](SECURITY.md) for how the build is
+checked.
 
 Read how it was designed, tested and released in the
 [Treelights write-up](https://github.com/james-s-pearson/Cybersecurity-Portfolio/tree/main/released-software/treelights-plugin).
@@ -138,6 +141,8 @@ Phone and tablet support is planned for a later version.
 
 Treelights is MIT licensed (see [LICENSE](LICENSE)). It includes:
 
+- **C# highlighting and the Windows and Linux builds**, contributed by
+  [NathanRWoodward](https://github.com/NathanRWoodward) (MIT).
 - **Tree-sitter grammars** (pinned versions, listed with their sources
   in `grammars/sources.json`): MIT, except the HCL and Terraform, INI
   and Tree-sitter query grammars (Apache License 2.0) and printf (ISC).
