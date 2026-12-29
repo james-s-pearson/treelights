@@ -108,7 +108,7 @@ JavaScript.
    the build regenerates its parser from `grammar.js` and stops unless
    the result matches the committed `src/` exactly, so the code that runs
    always matches the definition anyone can read.
-7. **Changes to upstream code.** Two grammars, the compiler label and
+7. **Changes to upstream code.** Three grammars, the compiler label and
    the runtime are changed at build time. The grammars are changed on a
    temporary copy of the pinned source; the source itself and its pin
    stay untouched, and the result is fingerprinted like any other
@@ -123,6 +123,12 @@ JavaScript.
      `limit`, `top` and `count` (`grammars/patches/kusto.json`). The
      patch is applied to the grammar's JSON form and the parser is
      regenerated from it, so none of the grammar's own JavaScript runs.
+   - The Structured Text grammar accepts excerpts, such as declarations
+     on their own, and common CODESYS and TwinCAT syntax
+     (`grammars/patches/structured_text.json`). The patch is applied the
+     same way as the KQL one. The grammar has no hand-written C, and
+     its committed parser was checked to be exactly what its definition
+     generates.
    - The Windows WASI SDK leaves "-wasi-sdk" out of the compiler version
      it writes into each grammar. The build adds it
      (`grammars/compiler-label.mjs`), so Windows gives the same bytes as

@@ -101,45 +101,48 @@ import a97 from "../../queries/rego/injections.scm";
 import a98 from "../../build/wasmz/sql.wasm.z";
 import a99 from "../../queries/sql/highlights.scm";
 import a100 from "../../queries/sql/injections.scm";
-import a101 from "../../build/wasmz/terraform.wasm.z";
-import a102 from "../../queries/hcl/highlights.scm";
-import a103 from "../../queries/terraform/highlights.scm";
-import a104 from "../../queries/hcl/injections.scm";
-import a105 from "../../queries/terraform/injections.scm";
-import a106 from "../../build/wasmz/toml.wasm.z";
-import a107 from "../../queries/toml/highlights.scm";
-import a108 from "../../queries/toml/injections.scm";
-import a109 from "../../build/wasmz/tsx.wasm.z";
-import a110 from "../../queries/ecma/highlights.scm";
-import a111 from "../../queries/typescript/highlights.scm";
-import a112 from "../../queries/jsx/highlights.scm";
-import a113 from "../../queries/tsx/highlights.scm";
-import a114 from "../../queries/ecma/injections.scm";
-import a115 from "../../queries/typescript/injections.scm";
-import a116 from "../../queries/jsx/injections.scm";
-import a117 from "../../queries/tsx/injections.scm";
-import a118 from "../../build/wasmz/typescript.wasm.z";
-import a119 from "../../queries/ecma/highlights.scm";
-import a120 from "../../queries/typescript/highlights.scm";
-import a121 from "../../queries/ecma/injections.scm";
-import a122 from "../../queries/typescript/injections.scm";
-import a123 from "../../build/wasmz/vim.wasm.z";
-import a124 from "../../queries/vim/highlights.scm";
-import a125 from "../../queries/vim/injections.scm";
-import a126 from "../../build/wasmz/xml.wasm.z";
-import a127 from "../../queries/xml/highlights.scm";
-import a128 from "../../queries/xml/injections.scm";
-import a129 from "../../build/wasmz/yaml.wasm.z";
-import a130 from "../../queries/yaml/highlights.scm";
-import a131 from "../../queries/yaml/injections.scm";
-import a132 from "../../build/wasmz/yara.wasm.z";
-import a133 from "../../queries/yara/highlights.scm";
-import a134 from "../../queries/yara/injections.scm";
-import a135 from "../../query-packs/lazyvim/lua/highlights.lazyvim.scm";
-import a136 from "../../query-packs/lazyvim/markdown/injections.lazyvim.scm";
-import a137 from "../../build/wasmz/web-tree-sitter.wasm.z";
+import a101 from "../../build/wasmz/structured_text.wasm.z";
+import a102 from "../../queries/structured_text/highlights.scm";
+import a103 from "../../queries/structured_text/injections.scm";
+import a104 from "../../build/wasmz/terraform.wasm.z";
+import a105 from "../../queries/hcl/highlights.scm";
+import a106 from "../../queries/terraform/highlights.scm";
+import a107 from "../../queries/hcl/injections.scm";
+import a108 from "../../queries/terraform/injections.scm";
+import a109 from "../../build/wasmz/toml.wasm.z";
+import a110 from "../../queries/toml/highlights.scm";
+import a111 from "../../queries/toml/injections.scm";
+import a112 from "../../build/wasmz/tsx.wasm.z";
+import a113 from "../../queries/ecma/highlights.scm";
+import a114 from "../../queries/typescript/highlights.scm";
+import a115 from "../../queries/jsx/highlights.scm";
+import a116 from "../../queries/tsx/highlights.scm";
+import a117 from "../../queries/ecma/injections.scm";
+import a118 from "../../queries/typescript/injections.scm";
+import a119 from "../../queries/jsx/injections.scm";
+import a120 from "../../queries/tsx/injections.scm";
+import a121 from "../../build/wasmz/typescript.wasm.z";
+import a122 from "../../queries/ecma/highlights.scm";
+import a123 from "../../queries/typescript/highlights.scm";
+import a124 from "../../queries/ecma/injections.scm";
+import a125 from "../../queries/typescript/injections.scm";
+import a126 from "../../build/wasmz/vim.wasm.z";
+import a127 from "../../queries/vim/highlights.scm";
+import a128 from "../../queries/vim/injections.scm";
+import a129 from "../../build/wasmz/xml.wasm.z";
+import a130 from "../../queries/xml/highlights.scm";
+import a131 from "../../queries/xml/injections.scm";
+import a132 from "../../build/wasmz/yaml.wasm.z";
+import a133 from "../../queries/yaml/highlights.scm";
+import a134 from "../../queries/yaml/injections.scm";
+import a135 from "../../build/wasmz/yara.wasm.z";
+import a136 from "../../queries/yara/highlights.scm";
+import a137 from "../../queries/yara/injections.scm";
+import a138 from "../../query-packs/lazyvim/lua/highlights.lazyvim.scm";
+import a139 from "../../query-packs/lazyvim/markdown/injections.lazyvim.scm";
+import a140 from "../../build/wasmz/web-tree-sitter.wasm.z";
 
-export const runtimeWasm: Uint8Array = a137; // compressed
+export const runtimeWasm: Uint8Array = a140; // compressed
 export interface GrammarAsset { wasm: Uint8Array; highlights?: string; injections?: string } // wasm is compressed
 export const grammars: Record<string, GrammarAsset> = {
   "bash": { wasm: a0, highlights: [a1].join("\n"), injections: [a2].join("\n") },
@@ -174,17 +177,18 @@ export const grammars: Record<string, GrammarAsset> = {
   "regex": { wasm: a92, highlights: [a93].join("\n"), injections: undefined },
   "rego": { wasm: a94, highlights: [a95, a96].join("\n"), injections: [a97].join("\n") },
   "sql": { wasm: a98, highlights: [a99].join("\n"), injections: [a100].join("\n") },
-  "terraform": { wasm: a101, highlights: [a102, a103].join("\n"), injections: [a104, a105].join("\n") },
-  "toml": { wasm: a106, highlights: [a107].join("\n"), injections: [a108].join("\n") },
-  "tsx": { wasm: a109, highlights: [a110, a111, a112, a113].join("\n"), injections: [a114, a115, a116, a117].join("\n") },
-  "typescript": { wasm: a118, highlights: [a119, a120].join("\n"), injections: [a121, a122].join("\n") },
-  "vim": { wasm: a123, highlights: [a124].join("\n"), injections: [a125].join("\n") },
-  "xml": { wasm: a126, highlights: [a127].join("\n"), injections: [a128].join("\n") },
-  "yaml": { wasm: a129, highlights: [a130].join("\n"), injections: [a131].join("\n") },
-  "yara": { wasm: a132, highlights: [a133].join("\n"), injections: [a134].join("\n") },
+  "structured_text": { wasm: a101, highlights: [a102].join("\n"), injections: [a103].join("\n") },
+  "terraform": { wasm: a104, highlights: [a105, a106].join("\n"), injections: [a107, a108].join("\n") },
+  "toml": { wasm: a109, highlights: [a110].join("\n"), injections: [a111].join("\n") },
+  "tsx": { wasm: a112, highlights: [a113, a114, a115, a116].join("\n"), injections: [a117, a118, a119, a120].join("\n") },
+  "typescript": { wasm: a121, highlights: [a122, a123].join("\n"), injections: [a124, a125].join("\n") },
+  "vim": { wasm: a126, highlights: [a127].join("\n"), injections: [a128].join("\n") },
+  "xml": { wasm: a129, highlights: [a130].join("\n"), injections: [a131].join("\n") },
+  "yaml": { wasm: a132, highlights: [a133].join("\n"), injections: [a134].join("\n") },
+  "yara": { wasm: a135, highlights: [a136].join("\n"), injections: [a137].join("\n") },
 };
 
 export const queryPacks: Array<{ pack: string; lang: string; kind: string; text: string }> = [
-  { pack: "lazyvim", lang: "lua", kind: "highlights", text: a135 },
-  { pack: "lazyvim", lang: "markdown", kind: "injections", text: a136 },
+  { pack: "lazyvim", lang: "lua", kind: "highlights", text: a138 },
+  { pack: "lazyvim", lang: "markdown", kind: "injections", text: a139 },
 ];

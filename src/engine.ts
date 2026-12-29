@@ -260,6 +260,8 @@ export const LANGUAGE_ALIASES: Record<string, string> = {
   md: "markdown", vimscript: "vim", viml: "vim",
   h: "c", "c++": "cpp", cc: "cpp", cxx: "cpp", hpp: "cpp",
   cs: "c_sharp", csharp: "c_sharp", "c#": "c_sharp",
+  st: "structured_text", iecst: "structured_text", "structured-text": "structured_text", structuredtext: "structured_text",
+  "iec61131-3-st": "structured_text", "iec-61131-3-st": "structured_text",
   yml: "yaml", jsonc: "json", htm: "html", svg: "xml",
   ps1: "powershell", pwsh: "powershell", ps: "powershell",
   docker: "dockerfile", tf: "terraform", tfvars: "terraform",

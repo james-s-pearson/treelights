@@ -146,6 +146,9 @@
     },
     "yara": {
       "sha256": "fef65ba1defed272cd83722d8ee801a4bc5dc9d606dbd0d5876f4ac4adeb1479"
+    },
+    "structured_text": {
+      "sha256": "42531fa29c60bc575f58a7a9f896471875c732a49af62c7bdf0a81c4149b2cc9"
     }
   }
 }
