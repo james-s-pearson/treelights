@@ -62,7 +62,7 @@ export function sha256Tree(dir) {
   const lines = [];
   const walk = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      const p = path.join(d, e.name), rel = path.relative(dir, p);
+      const p = path.join(d, e.name), rel = path.relative(dir, p).replaceAll(path.sep, "/");
       if (e.isSymbolicLink()) lines.push(`link ${rel} -> ${fs.readlinkSync(p)}`);
       else if (e.isDirectory()) walk(p);
       else if (e.isFile()) lines.push(`file ${rel} ${sha256File(p)}`);
@@ -76,14 +76,27 @@ export const readChecksums = () =>
   fs.existsSync(checksumsFile) ? JSON.parse(fs.readFileSync(checksumsFile, "utf8")) : { tools: {}, grammars: {} };
 export const writeChecksums = (c) => fs.writeFileSync(checksumsFile, JSON.stringify(c, null, 2) + "\n");
 
-export const cliBinary = path.join(root, "node_modules/tree-sitter-cli/tree-sitter");
-export const wasiSdk = path.join(os.homedir(), ".cache/tree-sitter/wasi-sdk");
+const onWindows = process.platform === "win32";
+
+/** The tree-sitter program itself, not npm's launcher script for it. */
+export const cliBinary = path.join(root, "node_modules/tree-sitter-cli", onWindows ? "tree-sitter.exe" : "tree-sitter");
+
+/** The folder tree-sitter keeps its downloads in: %LOCALAPPDATA% on Windows, the XDG cache elsewhere. */
+function cacheDir() {
+  if (onWindows) return process.env.LOCALAPPDATA || path.join(os.homedir(), "AppData/Local");
+
+  const xdg = process.env.XDG_CACHE_HOME;
+  return xdg && path.isAbsolute(xdg) ? xdg : path.join(os.homedir(), ".cache");
+}
+
+/** The WASI SDK tree-sitter compiles with. */
+export const wasiSdk = process.env.TREE_SITTER_WASI_SDK_PATH || path.join(cacheDir(), "tree-sitter/wasi-sdk");
 
 /**
  * Check the downloaded build tools against their fingerprints for this
- * platform. With update=true, record them instead (after review).
+ * platform (update: record them instead; requireSdk: the SDK must exist).
  */
-export function checkTools({ update = false } = {}) {
+export function checkTools({ update = false, requireSdk = false } = {}) {
   const c = readChecksums();
   const cliVersion = JSON.parse(fs.readFileSync(path.join(root, "node_modules/tree-sitter-cli/package.json"), "utf8")).version;
   const found = {
@@ -91,6 +104,8 @@ export function checkTools({ update = false } = {}) {
     ...(fs.existsSync(wasiSdk) ? { "wasi-sdk": { sha256: sha256Tree(wasiSdk) } } : {}),
   };
   const problems = [];
+  if (requireSdk && !found["wasi-sdk"]) problems.push(`wasi-sdk: not found at ${wasiSdk}, so it cannot be checked`);
+
   for (const [tool, got] of Object.entries(found)) {
     const want = c.tools?.[tool]?.[platform];
     if (update) { ((c.tools ??= {})[tool] ??= {})[platform] = got; continue; }
@@ -128,7 +143,8 @@ export async function checkGrammars(langs, wasmDir, { update = false } = {}) {
 export function stopOn(problems, what) {
   if (!problems.length) return;
   console.error(`\nSupply-chain check failed (${what}):\n  - ${problems.join("\n  - ")}\n`
-    + "Nothing was built. If this change is expected, review it (see SECURITY.md, \"Updating\"),\n"
-    + "then record the new fingerprints with: npm run build:grammars -- --update-pins\n");
+    + "Nothing was built. If this change is expected, review it first (see SECURITY.md).\n"
+    + "First build on a new platform:  npm run build:grammars -- --update-tools\n"
+    + "Updated grammar or tool:        npm run build:grammars -- --update-pins\n");
   process.exit(1);
 }

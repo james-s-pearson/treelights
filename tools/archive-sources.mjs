@@ -20,7 +20,7 @@ for (const g of Object.values(grammars)) {
     const repoDir = path.join(root, "build/src", repo);
     const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: repoDir }).toString().trim();
     if (head !== g.revision) throw new Error(`${repo} is at ${head}, not the pinned ${g.revision}; run npm run build:grammars first`);
-    fs.writeFileSync(file, execFileSync("git", ["archive", "--format=tar.gz", g.revision], { cwd: repoDir, maxBuffer: 1 << 30 }));
+    fs.writeFileSync(file, execFileSync("git", ["-c", "core.autocrlf=false", "-c", "core.eol=lf", "archive", "--format=tar.gz", g.revision], { cwd: repoDir, maxBuffer: 1 << 30 }));
   }
   sums.set(name, sha256File(file));
 }

@@ -27,7 +27,8 @@ const entries = [];
 let n = 0;
 const imp = (file) => {
   const id = `a${n++}`;
-  lines.push(`import ${id} from ${JSON.stringify(path.relative(path.join(root, "src/generated"), file))};`);
+  const from = path.relative(path.join(root, "src/generated"), file).replaceAll(path.sep, "/");
+  lines.push(`import ${id} from ${JSON.stringify(from)};`);
   return id;
 };
 // Grammars are stored compressed (zlib "deflate") and unpacked at first
