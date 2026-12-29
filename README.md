@@ -130,7 +130,9 @@ Phone and tablet support is planned for a later version.
 - The plugin file is about 4.6 MB, because every grammar is included so
   nothing has to be downloaded.
 - Desktop only for now: Treelights does not yet load in Obsidian on
-  phones and tablets. Windows and Linux are not yet tested.
+  phones and tablets.
+- Treelights builds and passes its tests on Windows and Linux, but has
+  had little testing inside Obsidian there.
 
 ## Credits and licenses
 

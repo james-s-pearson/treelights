@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (December 28, 2026)
 
 - New: C# highlighting (`csharp`, `cs` and `c#`), contributed by
   NathanRWoodward.

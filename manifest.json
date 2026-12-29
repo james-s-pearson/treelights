@@ -1,7 +1,7 @@
 {
   "id": "treelights",
   "name": "Treelights",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "minAppVersion": "1.15.0",
   "description": "Highlight code blocks accurately with Tree-sitter, with themes, color previews and security warnings.",
   "author": "James Pearson",

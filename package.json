@@ -1,6 +1,6 @@
 {
   "name": "treelights",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Accurate Tree-sitter syntax highlighting for Obsidian code blocks, with themes, theme import, color previews and security indicators.",
   "private": true,
   "type": "module",
